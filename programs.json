@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "753cb390-cebb-4d47-8a04-215f0c67ef6f",
+    "name": "Brave password FIX",
+    "category": "BRAVE BROWSER",
+    "type": "Batch",
+    "version": "1.0.1",
+    "date": "2026-12-21",
+    "description": "A simple Windows batch utility that fixes Brave Browser's password manager by enabling the required Windows policy. Automatically requests administrator privileges and restarts Brave to apply the changes.",
+    "usage": "1. Download the batch file.\n2. Close Brave Browser before running it.\n3. Right-click the file and select \"Run as administrator\" if prompted.\n4. Allow the script to make the required changes.\n5. Brave will restart automatically to apply the settings.\n\nNote: This tool modifies the Windows Registry to enable Brave's built-in password manager. Only run it if you trust the source.",
+    "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/Brave.fix.bat",
+    "sha256": ""
+  }
+]
