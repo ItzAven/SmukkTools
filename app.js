@@ -134,6 +134,77 @@ function showInfo(tool) {
   dialog.showModal();
 }
 
+function attachCardMotion(card) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  card.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const rx = ((y / rect.height) - 0.5) * -5;
+    const ry = ((x / rect.width) - 0.5) * 7;
+    card.style.setProperty('--pointer-x', `${x}px`);
+    card.style.setProperty('--pointer-y', `${y}px`);
+    card.style.transform = `perspective(850px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-5px)`;
+  });
+
+  card.addEventListener('pointerleave', () => {
+    card.style.transform = '';
+  });
+}
+
+function setupMotion() {
+  const progress = el('div', { className: 'scroll-progress', 'aria-hidden': 'true' },
+    el('span')
+  );
+  document.body.append(progress);
+  const bar = progress.firstElementChild;
+  let scheduled = false;
+
+  const updateProgress = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    scheduled = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  updateProgress();
+
+  document.addEventListener('click', event => {
+    const target = event.target.closest('button, .primary-cta, .btn, .nav-admin');
+    if (!target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * .55;
+    const ripple = el('span', {
+      className: 'ripple-effect',
+      style: `width:${size}px;height:${size}px;left:${event.clientX - rect.left - size / 2}px;top:${event.clientY - rect.top - size / 2}px`
+    });
+    target.append(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+  });
+
+  const revealTargets = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .12 });
+    revealTargets.forEach(node => observer.observe(node));
+  } else {
+    revealTargets.forEach(node => node.classList.add('is-visible'));
+  }
+}
+
 function render() {
   const categories = [
     'All',
@@ -200,9 +271,9 @@ function render() {
 
       const download = makeDownload(tool);
 
-      return el('article', {
+      const card = el('article', {
         className: 'card',
-        style: `animation-delay:${Math.min(index * 35, 280)}ms`
+        style: `animation-delay:${Math.min(index * 75, 525)}ms`
       },
 
         el('div', {
@@ -269,6 +340,9 @@ function render() {
           )
         )
       );
+
+      attachCardMotion(card);
+      return card;
     })
   );
 
@@ -280,6 +354,8 @@ function render() {
 
   $('clear').hidden = !$('q').value;
 }
+
+setupMotion();
 
 $('q').addEventListener('input', render);
 
