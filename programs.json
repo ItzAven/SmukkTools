@@ -3,7 +3,7 @@
     "name": "Smukk Sight",
     "category": "Gaming",
     "type": "EXE",
-    "version": "SMUKKTOOLS",
+    "version": "3.0",
     "date": "2026-12-24",
     "description": "Design a custom crosshair with 10 shapes and a live preview. Try it in your browser or display it on a selected monitor with the Windows app.",
     "usage": "1. Launch SmukkSight.exe on 64-bit Windows 10 or 11 with Microsoft Edge WebView2 Runtime.\n2. Select a shape, color and monitor. Adjust the position by dragging the preview.\n3. Click Show overlay or press Ctrl + Shift + X to show or hide your crosshair.\n4. Save a profile, export its JSON or download a transparent PNG.\n\nCheck the rules of your game before using an overlay. Exclusive full-screen mode may not display it.",
@@ -20,6 +20,14 @@
     "notes": "New layout, per-monitor positioning, profile library and PNG export.",
     "notesHu": "Új felület, monitorválasztás, menthető profilok és PNG-export.",
     "history": [
+      {
+        "date": "2026-12-24",
+        "version": "SMUKKTOOLS",
+        "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/SmukkSight.exe",
+        "sha256": "bfb452b354ee8e0bdbbd7cd4b8a4fc2da7aaae62defa36cdc9c45b9564a75061",
+        "notes": "New layout, per-monitor positioning, profile library and PNG export.",
+        "notesHu": "Új felület, monitorválasztás, menthető profilok és PNG-export."
+      },
       {
         "date": "2026-12-24",
         "version": "3.0",
