@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0e" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; media-src 'self' https://github.com https://release-assets.githubusercontent.com; connect-src 'self' https://api.github.com; style-src 'self'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Admin — Smukk Tools</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css?v=3.0.0" />
+    <script defer src="shared.js?v=3.0.0"></script>
+    <script defer src="admin.js?v=3.0.0"></script>
+    <link rel="stylesheet" href="v3.css?v=3.0.0" />
+  </head>
+  <body class="admin-page">
+    <header class="topbar">
+      <div class="wrap head-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/mark.svg" width="36" height="36" alt="" />
+          SmukkTools
+          <small class="version-mark">3.0</small>
+        </a>
+        <a class="admin-link details" href="index.html">
+          <i data-icon="left"></i>
+          <span data-t="site">View website</span>
+        </a>
+        <div class="bar-actions">
+          <label class="picker language">
+            <i data-icon="globe"></i>
+            <span id="lang-code">EN</span>
+            <i data-icon="chevron"></i>
+            <select aria-label="Language / Nyelv" id="language">
+              <option value="en">English</option>
+              <option value="hu">Magyar</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </header>
+    <main class="wrap admin-shell">
+      <div class="admin-heading">
+        <div>
+          <div class="eyebrow">
+            <i data-icon="lock"></i>
+            Admin
+          </div>
+          <h1 data-t="heading">Manage tools</h1>
+          <p id="repo-name"></p>
+        </div>
+        <button id="disconnect" class="btn" type="button" data-t="disconnect" hidden>Disconnect</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <form id="connect-panel" class="panel" autocomplete="off">
+        <h2>
+          <i class="gh-icon"></i>
+          <span data-t="login">GitHub connection</span>
+        </h2>
+        <p class="panel-intro" data-t="intro"></p>
+        <div class="form-row">
+          <label>
+            <span data-t="owner">Owner</span>
+            <input id="owner" required placeholder="ItzAven" pattern="[A-Za-z0-9_\-]+" />
+          </label>
+          <label>
+            <span data-t="repo">Repository</span>
+            <input id="repo" required placeholder="SmukkTools" pattern="[A-Za-z0-9_.\-]+" />
+          </label>
+        </div>
+        <label>
+          <span data-t="token">Fine-grained personal access token</span>
+          <input
+            id="token"
+            type="password"
+            required
+            autocomplete="off"
+            placeholder="github_pat_…"
+            spellcheck="false"
+          />
+        </label>
+        <p class="hint" data-t="permission"></p>
+        <button class="btn primary" id="connect" type="submit">
+          <span data-t="connect">Connect to GitHub</span>
+          <i data-icon="right"></i>
+        </button>
+        <button class="btn" type="button" id="demo-mode" data-t="demoMode"></button>
+      </form>
+      <section id="dashboard" class="panel" hidden></section>
+      <div id="panel" class="admin-grid" hidden>
+        <section class="panel">
+          <h2 id="editor-title">Add a new tool</h2>
+          <form id="form">
+            <label>
+              <span data-t="file">Release asset</span>
+              <select id="asset"></select>
+            </label>
+            <label>
+              <span data-t="name">Tool name</span>
+              <input id="name" required maxlength="100" />
+            </label>
+            <label>
+              <span data-t="category">Category</span>
+              <input id="category" list="cats" required maxlength="70" />
+            </label>
+            <datalist id="cats"></datalist>
+            <div class="form-row">
+              <label>
+                <span data-t="type">Type</span>
+                <select id="type">
+                  <option>EXE</option>
+                  <option>Batch</option>
+                  <option>Python</option>
+                  <option>PowerShell</option>
+                  <option>Other</option>
+                </select>
+              </label>
+              <label>
+                <span data-t="version">Version</span>
+                <input id="version" placeholder="1.0.0" />
+              </label>
+            </div>
+            <label>
+              <span data-t="date">Release date</span>
+              <input id="date" type="date" />
+            </label>
+            <label>
+              <span data-t="description">Description</span>
+              <textarea id="description" rows="3" maxlength="400" required></textarea>
+            </label>
+            <label>
+              <span data-t="usage">Instructions</span>
+              <textarea id="usage" rows="5"></textarea>
+            </label>
+            <label>
+              <span data-t="notes"></span>
+              (EN)
+              <textarea id="notes" rows="2" maxlength="800"></textarea>
+            </label>
+            <details>
+              <summary data-t="translation">Hungarian translation (optional)</summary>
+              <label>
+                <span data-t="description">Description</span>
+                (HU)
+                <textarea id="descriptionHu" rows="3" maxlength="400"></textarea>
+              </label>
+              <label>
+                <span data-t="usage">Instructions</span>
+                (HU)
+                <textarea id="usageHu" rows="5"></textarea>
+              </label>
+              <label>
+                <span data-t="notes"></span>
+                (HU)
+                <textarea id="notesHu" rows="2" maxlength="800"></textarea>
+              </label>
+            </details>
+            <label>
+              <span data-t="url">GitHub Release download URL</span>
+              <input
+                id="url"
+                type="text"
+                required
+                placeholder="https://github.com/…/releases/download/…"
+                spellcheck="false"
+              />
+            </label>
+            <label>
+              <span data-t="hash">SHA-256 checksum (optional)</span>
+              <input id="sha256" pattern="[0-9A-Fa-f]{64}" spellcheck="false" />
+            </label>
+            <label>
+              <span data-t="movie"></span>
+              <input id="video" spellcheck="false" placeholder="assets/sight.mp4" />
+            </label>
+            <div class="form-row uploads">
+              <div>
+                <label>
+                  <span data-t="iconPic"></span>
+                  <input type="file" id="iconUpload" accept="image/png,image/jpeg,image/webp" />
+                </label>
+                <button type="button" class="details" id="iconClear" data-t="clearImage"></button>
+              </div>
+              <div>
+                <label>
+                  <span data-t="coverPic"></span>
+                  <input type="file" id="coverUpload" accept="image/png,image/jpeg,image/webp" />
+                </label>
+                <button type="button" class="details" id="coverClear" data-t="clearImage"></button>
+              </div>
+            </div>
+            <div class="form-row check-row">
+              <label>
+                <input id="featured" type="checkbox" />
+                <span data-t="featured"></span>
+              </label>
+              <label>
+                <input id="hiddenTool" type="checkbox" />
+                <span data-t="hiddenTool"></span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" id="save" type="submit">Publish tool</button>
+              <button class="btn" type="reset" data-t="clear">Clear form</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel">
+          <h2 data-t="preview"></h2>
+          <div id="preview"></div>
+          <h2 data-t="published">Published tools</h2>
+          <p id="edit-info" class="panel-intro" data-t="editInfo"></p>
+          <div id="rows"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
