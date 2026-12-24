@@ -1,0 +1,11 @@
+<svg viewBox="0 0 760 326" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#542d27"/><stop offset="1" stop-color="#160f1a"/></linearGradient>
+ <linearGradient id="glow" x2="1" y2=".6"><stop stop-color="#ffbe74"/><stop offset="1" stop-color="#ff5c32"/></linearGradient>
+ <pattern width="36" height="36" id="grid" patternUnits="userSpaceOnUse"><path d="M0 36V0h36" stroke="#fff" fill="none" opacity=".1"/></pattern>
+</defs>
+<path fill="url(#bg)" d="M0 0h760v326H0z"/><path fill="url(#grid)" d="M0 0h760v326H0z"/>
+<g transform="translate(0 3) rotate(-5 380 160)"><rect x="205" y="46" width="350" height="223" rx="22" fill="#24191e" stroke="#b26350" stroke-width="2"/><path d="M205 86H555" stroke="#874331"/><path d="M231 67h1m17 0h1m17 0h1" fill="none" stroke="#ff8e5c" stroke-width="9" stroke-linecap="round"/>
+<rect x="123" y="133" width="318" height="76" rx="15" fill="#422a2d" stroke="#e1865d" stroke-width="2"/>
+<path d="M165 172h1m33 0h1m33 0h1m33 0h1m33 0h1m33 0h1m33 0h1" stroke="#ffbf8f" stroke-width="16" stroke-linecap="round"/></g>
+<g transform="rotate(10 530 188)"><path d="M485 180V135a45 45 0 0 1 90 0v45" fill="none" stroke="#ffc294" stroke-width="21"/><rect x="451" y="155" width="158" height="121" rx="27" fill="url(#glow)"/><circle cx="530" cy="205" r="15" fill="#521e15"/><path d="M530 205v29" stroke="#521e15" stroke-width="14" stroke-linecap="round"/></g></svg>
