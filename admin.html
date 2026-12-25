@@ -13,8 +13,8 @@
     <title>Admin — Smukk Tools</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css?v=3.0.0" />
-    <script defer src="shared.js?v=3.0.0"></script>
-    <script defer src="admin.js?v=3.0.0"></script>
+    <script defer src="shared.js?v=3.2.1"></script>
+    <script defer src="admin.js?v=3.2.1"></script>
     <link rel="stylesheet" href="v3.css?v=3.0.0" />
   </head>
   <body class="admin-page">
@@ -171,6 +171,11 @@
             <label>
               <span data-t="hash">SHA-256 checksum (optional)</span>
               <input id="sha256" pattern="[0-9A-Fa-f]{64}" spellcheck="false" />
+            </label>
+            <label>
+              <span data-t="vtReport">VirusTotal report (optional)</span>
+              <input id="vtReport" type="url" spellcheck="false" placeholder="https://www.virustotal.com/gui/file/…" />
+              <small data-t="vtHelp"></small>
             </label>
             <label>
               <span data-t="movie"></span>

@@ -32,12 +32,17 @@ function evidenceLinks(tool) {
     if (source[0].endsWith('.zip')) link.download = 'SmukkSight-3.0-reference.zip';
     links.append(link);
   }
-  if (hash === '3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3') {
-    links.append(el('span',{className:'proof-info'},tr('VirusTotal report unavailable · Review the script before running it.', 'Nincs elérhető VirusTotal-jelentés. Futtatás előtt olvasd el a szkriptet.')));
-  } else links.append(el('a', {
-    href: 'https://www.virustotal.com/gui/file/' + hash,
-    target:'_blank', rel:'noopener noreferrer', title:tr('Look up this hash', 'Keresés az ellenőrzőösszeg alapján')
-  },'VirusTotal',icon('external')));
+  if (!digestChanged(tool) && tool.vtReportHash === hash) {
+    links.append(el('a', {
+      href: 'https://www.virustotal.com/gui/file/' + hash,
+      target:'_blank', rel:'noopener noreferrer'
+    },tr('VirusTotal report','VirusTotal-jelentés'),icon('external')));
+  } else {
+    links.append(el('span',{className:'proof-info'},tr(
+      'No VirusTotal report linked. Compare the downloaded file with the listed SHA-256.',
+      'Nincs csatolt VirusTotal-jelentés. A letöltött fájlt a Fájl ellenőrzése gombbal hasonlíthatod össze.'
+    )));
+  }
   if (digestChanged(tool)) links.append(el('strong',{className:'changed'},warningText()));
   return links;
 }

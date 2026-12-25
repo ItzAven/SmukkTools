@@ -1,6 +1,8 @@
 'use strict';
 
 const labels = {
+  vtReport: ['VirusTotal report URL (optional)', 'VirusTotal-jelentés URL-je (opcionális)'],
+  vtHelp: ['Only paste an existing report you have checked for this file. Otherwise leave blank.', 'Csak az ehhez a fájlhoz tartozó, megnyitott és ellenőrzött jelentést add meg. Egyébként hagyd üresen.'],
   demoMode: ['Try demo without GitHub', 'Kipróbálás GitHub nélkül'],
   demoNote: [
     'Demo mode. Changes stay in this tab until you disconnect or reload.',
@@ -245,6 +247,8 @@ function draw() {
           for (const field of fields) $(field).value = tool[field];
           $('hiddenTool').checked = !!tool.hidden;
           $('featured').checked = !!tool.featured;
+          $('vtReport').value = tool.vtReportHash && tool.vtReportHash === tool.sha256.toLowerCase()
+            ? 'https://www.virustotal.com/gui/file/' + tool.vtReportHash : '';
           setImages(tool);
           drawEditor();
           $('editor-title').scrollIntoView({ block: 'start' });
@@ -387,12 +391,15 @@ $('disconnect').onclick = () => {
 $('asset').onchange = () => {
   const asset = assets[$('asset').value];
   if (!asset) return;
+  $('vtReport').value = '';
   $('url').value = clean(asset.browser_download_url);
   $('version').value = clean(asset.tag);
   $('date').value = clean(asset.updated_at).slice(0, 10);
   $('sha256').value = clean(asset.digest).replace(/^sha256:/i, '');
 };
+$('sha256').addEventListener('input', () => { $('vtReport').value = ''; });
 $('url').oninput = () => {
+  $('vtReport').value = '';
   $('asset').value = '';
   $('sha256').value = '';
 };
@@ -407,6 +414,14 @@ $('form').onsubmit = async (e) => {
   const tool = { ...editing, id: editing?.id || crypto.randomUUID?.() || String(Date.now()) };
   for (const field of fields) tool[field] = clean($(field).value);
   Object.assign(tool, pictures, { hidden: $('hiddenTool').checked, featured: $('featured').checked });
+  delete tool.vtReportHash;
+  const report = $('vtReport').value.trim();
+  if (report) {
+    const match = /^https:\/\/(?:www\.)?virustotal\.com\/gui\/file\/([a-f0-9]{64})(?:[/?#].*)?$/i.exec(report);
+    if (!match || match[1].toLowerCase() !== tool.sha256.toLowerCase())
+      return say(tr('Use the VirusTotal file report matching this SHA-256.', 'A VirusTotal fájljelentés címében ennek az SHA-256 értéknek kell szerepelnie.'), 'error');
+    tool.vtReportHash = tool.sha256.toLowerCase();
+  }
   if (tool.video && !validMovie(tool.video))
     return say(
       tr(

@@ -9,7 +9,7 @@ const labels = {
   directDesigner: ["Open the crosshair designer", "Célkereszt tervezése"],
   checkTitle: ["Verify a download", "Letöltés ellenőrzése"],
   checkLead: ["Select a downloaded file to compare its SHA-256 here. Your file stays on this device. A match confirms identical data, but cannot guarantee safety.", "Válassz ki egy letöltött fájlt a SHA-256 ellenőrzéséhez. A fájl a készülékeden marad. Az egyezés igazolja, hogy a fájl tartalma azonos, de nem garantálja a biztonságát."],
-  checkNote: ["VirusTotal looks up the hash only. There may be no report yet. The Windows source archive is a reference build whose output differs from the published EXE.", "A VirusTotal csak az ellenőrzőösszegre keres rá. Előfordulhat, hogy még nincs jelentés. A Windows-forráscsomag egy másik összeállításhoz tartozik, amelynek az EXE-fájlja eltér a közzétettől."],
+  checkNote: ["A SHA-256 match confirms file identity, not safety. VirusTotal links appear only when a report is attached.", "Az egyező SHA-256 a fájl azonosságát igazolja, a biztonságát nem. VirusTotal-link csak csatolt jelentésnél jelenik meg."],
   repoSource: ["Website source", "A weboldal forrása"],
   releasesLink: ["GitHub Releases", "GitHub-kiadások"],
   plainHashes: ["SHA-256 list", "SHA-256 lista"],
