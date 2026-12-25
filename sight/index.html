@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101016" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <title>Smukk Sight | Free Online Crosshair Designer</title>
+    <meta name="description" content="Create a crosshair with 10 shapes, live preview and color controls. Export a transparent PNG or save an editable JSON profile for Smukk Sight on Windows." />
+    <link rel="canonical" href="https://itzaven.github.io/SmukkTools/sight/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SmukkTools" />
+    <meta property="og:title" content="Smukk Sight | Free Online Crosshair Designer" />
+    <meta property="og:description" content="Create a crosshair with 10 shapes, live preview and color controls. Export a transparent PNG or save an editable JSON profile for Smukk Sight on Windows." />
+    <meta property="og:url" content="https://itzaven.github.io/SmukkTools/sight/" />
+    <meta property="og:image" content="https://itzaven.github.io/SmukkTools/assets/sight.png" />
+    <meta property="og:image:alt" content="Smukk Sight crosshair designer with live preview" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "url": "https://itzaven.github.io/SmukkTools/sight/",
+  "name": "Smukk Sight",
+  "description": "Create a crosshair with 10 shapes, live preview and color controls. Export a transparent PNG or save an editable JSON profile for Smukk Sight on Windows.",
+  "inLanguage": [
+    "en",
+    "hu"
+  ],
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "SmukkTools",
+    "url": "https://itzaven.github.io/SmukkTools/"
+  }
+}
+    </script>
+    <link rel="icon" href="sight.svg" />
+    <link rel="stylesheet" href="sight.css?v=3.1.0" />
+    <script defer src="model.js"></script>
+    <script defer src="sight.js?v=3.1.0"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <h1>
+          <img src="sight.svg" alt="" width="34" />
+          Smukk Sight
+          <small>3.0</small>
+        </h1>
+        <button id="lang">EN</button>
+        <button id="site">
+          <svg viewBox="0 0 24 24" class="star"><path d="M12 1V23M1 12H23M4 4 20 20M4 20 20 4" /></svg>
+          SmukkTools
+          <svg viewBox="0 0 24 24" style="width: 14px"><path d="M5 19 19 5M6 5h13v13" /></svg>
+        </button>
+        <button id="toggle" hidden aria-pressed="false"></button>
+        <a
+          id="get"
+          href="https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/SmukkSight.exe"
+          rel="noopener noreferrer"
+          hidden
+          data-hu="Windows letöltés"
+          data-en="Windows app"
+        ></a>
+      </div>
+    </header>
+    <noscript><p class="wrap">Enable JavaScript to use the live crosshair editor. <a href="../">Explore SmukkTools</a></p></noscript>
+    <main class="wrap">
+      <section class="left panel">
+        <div class="row">
+          <h2 data-hu="Célkereszt" data-en="Crosshair">Crosshair</h2>
+          <button id="reset" class="quiet" data-hu="↺  Alaphelyzet" data-en="↺  Reset">↺  Reset</button>
+        </div>
+        <div class="row subtitles">
+          <h3 data-hu="Forma" data-en="Shape">Shape</h3>
+          <span id="shape"></span>
+        </div>
+        <div id="shapes"></div>
+        <div id="sliders"></div>
+        <div class="checks">
+          <label>
+            <input id="DotEnabled" type="checkbox" />
+            <span data-hu="Középpont" data-en="Center dot">Center dot</span>
+          </label>
+          <label>
+            <input id="OutlineEnabled" type="checkbox" />
+            <span data-hu="Körvonal" data-en="Outline">Outline</span>
+          </label>
+        </div>
+        <div id="extra"></div>
+        <div id="arms">
+          <div class="row subtitles">
+            <h3 data-hu="Szárak" data-en="Arms">Arms</h3>
+            <label>
+              <input type="checkbox" id="TStyle" />
+              T
+            </label>
+          </div>
+          <div id="armButtons"></div>
+        </div>
+      </section>
+      <div class="work">
+        <section class="panel stage">
+          <div class="row toolbar">
+            <h2>
+              <i></i>
+              <span data-hu="Élő előnézet" data-en="Live preview">Live preview</span>
+            </h2>
+            <div class="row zoom">
+              <button id="minus" aria-label="−">−</button>
+              <button id="scale"></button>
+              <button id="plus" aria-label="+">+</button>
+            </div>
+          </div>
+          <div id="scene" data-bg="range">
+            <canvas id="reticle" width="512" height="512"></canvas>
+            <div id="position"></div>
+            <div class="switcher" id="switcher"></div>
+          </div>
+          <div class="row controls">
+            <div class="row" id="placement">
+              <label>
+                X
+                <input type="number" step="1" id="OffsetX" />
+              </label>
+              <label>
+                Y
+                <input type="number" step="1" id="OffsetY" />
+              </label>
+              <button id="center" data-hu="Középre" data-en="Center">Center</button>
+            </div>
+            <select id="monitor" hidden aria-label="Monitor"></select>
+            <button id="png">PNG ↓</button>
+          </div>
+        </section>
+        <section class="panel colour">
+          <h2 data-hu="Szín" data-en="Color">Color</h2>
+          <div id="swatches"></div>
+          <label class="picker">
+            <input type="color" id="color" aria-label="Color" />
+            <input id="hex" maxlength="9" spellcheck="false" aria-label="HEX" />
+          </label>
+        </section>
+        <section class="panel profiles">
+          <div class="row">
+            <h2 data-hu="Profilok" data-en="Profiles">Profiles</h2>
+            <button
+              id="legacy"
+              class="quiet"
+              hidden
+              data-hu="Régi profil betöltése"
+              data-en="Load old profile"
+            ></button>
+            <button id="import" class="quiet" data-hu="Importálás" data-en="Import">Import</button>
+            <input id="importFile" type="file" accept=".json,application/json" hidden />
+            <button id="export" class="quiet">JSON ↓</button>
+          </div>
+          <div class="row profileActions">
+            <select id="presets" aria-label="Profiles"></select>
+            <input id="name" maxlength="48" aria-label="Profile name" />
+            <button id="save" class="primary" data-hu="Mentés" data-en="Save">Save</button>
+            <button id="delete" aria-label="Delete">
+              <svg viewBox="0 0 24 24"><path d="M4 6H20M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7" /></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap row">
+      <span id="message" role="status"></span>
+      <span id="hotkey"></span>
+    </footer>
+    <aside class="wrap web-guide">
+      <h2 data-en="Save your crosshair" data-hu="A célkereszt mentése">Save your crosshair</h2>
+      <p data-en="Choose from 10 shapes and adjust color, gap and outline in the live preview. Export a transparent PNG for an image or JSON to edit your profile later. To display the overlay above other windows, use the Windows app. Check your game’s rules first."
+         data-hu="Válassz tíz forma közül, és állítsd be a színt, a hézagot és a körvonalat az élő előnézetben. Képhez ments átlátszó PNG-t, későbbi szerkesztéshez pedig JSON-profilt. Más ablakok felett a Windows-alkalmazás jeleníti meg a célkeresztet. Előbb ellenőrizd a játék szabályait.">Choose from 10 shapes and adjust color, gap and outline in the live preview. Export a transparent PNG for an image or JSON to edit your profile later. To display the overlay above other windows, use the Windows app. Check your game’s rules first.</p>
+      <a id="proof-link" href="../#verify" data-en="Windows download verification and source files" data-hu="Windows-letöltés ellenőrzése és forrásfájlok">Windows download verification and source files</a>
+    </aside>
+  </body>
+</html>

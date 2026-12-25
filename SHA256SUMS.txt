@@ -1,0 +1,2 @@
+bfb452b354ee8e0bdbbd7cd4b8a4fc2da7aaae62defa36cdc9c45b9564a75061  SmukkSight.exe
+3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3  Brave.fix.bat
