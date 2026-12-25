@@ -84,7 +84,7 @@
     "name": "Smukk Island",
     "category": "DESKTOP",
     "type": "EXE",
-    "version": "",
+    "version": "1.0 Beta 5 Lite",
     "date": "2026-12-25",
     "description": "Transform your Windows desktop with Smukk Island. Control music, adjust volume, mute your microphone, monitor system performance and organize your favorite modules in one beautifully animated, customizable floating island.",
     "usage": "1. Download and launch SmukkIsland.exe.\n2. Install .NET 8 Desktop Runtime x64 if required.\n3. Choose your favorite theme.\n4. Hover over the island to expand it.\n5. Open Plugin Store to enable additional modules.\n6. Use Reorder to drag and arrange your modules.\n7. Right-click the island to access settings.\n8. Exit the application using the system tray icon.\n\nRequirements: Windows 10 (2004+) or Windows 11 x64.\n\nThis is an unsigned beta version. Some features may depend on your hardware and media player.",
