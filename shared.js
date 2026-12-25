@@ -148,7 +148,7 @@ function validPicture(src) {
 function validMovie(src) {
   return (
     typeof src === 'string' &&
-    (/^assets\/(?:sight|brave|palette|keyboard|mouse|image)\.mp4$/.test(src) ||
+    (/^assets\/[a-zA-Z0-9_-]+\.(?:mp4|webm)$/.test(src) ||
       (safeUrl(src) && /\.(mp4|webm)$/i.test(src)))
   );
 }

@@ -1,6 +1,7 @@
 'use strict';
 // The six English chapters follow the time codes of the local demonstration clips.
 const captions = {
+  island: ["Smukk Island", "#75f0d2", ["Smukk Island", "Hover over the pill to open your controls."], ["Now playing", "Use a compatible media player to pause or skip a track."], ["Pick your tools", "Open Plugin Store and turn on the modules you need."], ["Make it yours", "Choose Reorder, drag a row into place and select Save."], ["Choose a style", "Adjust your accent, corners and size in Appearance."], ["Stay focused", "Start a 25-minute timer and collapse the island."]],
   sight: [
     'Smukk Sight',
     '#b69aff',
@@ -94,7 +95,7 @@ function localMovie(src) {
   return videoFiles.get(src);
 }
 function demoPlayer(src, name, poster) {
-  const builtIn = src.startsWith('assets/');
+  const builtIn = src.startsWith('assets/') && src.endsWith('.mp4') && Object.prototype.hasOwnProperty.call(captions, src.slice(7, -4));
   const video = el('video', { controls: true, playsInline: true, preload: 'none', ariaLabel: name });
   if (poster) video.poster = poster;
   else if (builtIn) video.poster = src.replace('.mp4', '-demo.jpg');
