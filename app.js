@@ -49,7 +49,7 @@ const t = (key) => tr(...labels[key]);
 const store = readSetting('saved', []);
 const bookmarks = new Set(Array.isArray(store) ? store : []);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = readSetting('paused', false);
+let paused = readSetting('paused', false) || reduced.matches;
 let layout = readSetting('layout', 'grid') === 'rows' ? 'rows' : 'grid';
 let category = '';
 let onlySaved = false;
@@ -522,8 +522,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 function syncMotion() {
-  $('motion').hidden = reduced.matches;
-  document.body.classList.toggle('paused', paused || reduced.matches);
+  document.body.classList.toggle('motion-opt-in', reduced.matches && !paused);
+  document.body.classList.toggle('paused', paused);
   $('motion').replaceChildren(icon(paused ? 'play' : 'pause'));
   $('motion').dataset.label = paused ? 'resume' : 'pause';
   $('motion').title = t($('motion').dataset.label);
@@ -534,7 +534,10 @@ $('motion').onclick = () => {
   saveSetting('paused', paused);
   syncMotion();
 };
-reduced.addEventListener('change', syncMotion);
+reduced.addEventListener('change', () => {
+  paused = reduced.matches || readSetting('paused', false);
+  syncMotion();
+});
 
 // Each area has a matching 3D render with that switch depressed.
 function animatePad() {
@@ -559,7 +562,7 @@ function animatePad() {
     if (active >= 0) frames[active].classList.remove('on');
     base.style.clipPath = '';
     active = -1;
-    if (i < 0 || !frames[i].naturalWidth || reduced.matches || paused) return;
+    if (i < 0 || !frames[i].naturalWidth || paused) return;
     const [x, y] = points[i];
     // Cut out the unpressed silhouette, including the transparent top edge.
     const a = x - 15.6,
@@ -579,10 +582,16 @@ function animatePad() {
     frames[i].classList.add('on');
     active = i;
   }
+  // A stationary mouse may already be over a key when its image loads.
+  let hover = -1;
+  frames.forEach((frame,i) => frame.addEventListener('load', () => {
+    if (hover === i && pad.matches(':hover')) show(i);
+  }));
+  pad.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pointer(e); });
   pad.addEventListener('pointermove', pointer);
   pad.addEventListener('pointerdown', pointer);
   function pointer(e) {
-    if (paused || reduced.matches) return;
+    if (paused) return;
     const rect = pad.getBoundingClientRect();
     const x = ((e.clientX - rect.left) * 100) / rect.width;
     const y = ((e.clientY - rect.top) * 100) / rect.height;
@@ -591,8 +600,9 @@ function animatePad() {
         dy = (y - cy) * 0.8;
       return Math.abs(0.878 * dx + 0.48 * dy) < 10 && Math.abs(-0.48 * dx + 0.878 * dy) < 6.2;
     });
+    hover = e.pointerType === 'mouse' ? key : -1;
     pad.style.cursor = key >= 0 ? 'pointer' : '';
-    if (e.type === 'pointerdown' && key === active && key >= 0) {
+    if (e.type === 'pointerdown' && key >= 0 && pad.animate) {
       // A mouse hover already depressed this key. Give clicks a second tactile pulse.
       pad.animate([{ scale: '1' }, { scale: '.987' }, { scale: '1' }], { duration: 230, easing: 'ease-out' });
     }
@@ -603,7 +613,7 @@ function animatePad() {
     }
   }
   pad.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') show(-1);
+    if (e.pointerType === 'mouse') { hover = -1; show(-1); }
   });
   pad.addEventListener('pointercancel', () => show(-1));
   reduced.addEventListener('change', () => show(-1));

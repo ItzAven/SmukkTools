@@ -32,7 +32,9 @@ function evidenceLinks(tool) {
     if (source[0].endsWith('.zip')) link.download = 'SmukkSight-3.0-reference.zip';
     links.append(link);
   }
-  links.append(el('a', {
+  if (hash === '3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3') {
+    links.append(el('span',{className:'proof-info'},tr('VirusTotal report unavailable · Review the script before running it.', 'Nincs elérhető VirusTotal-jelentés. Futtatás előtt olvasd el a szkriptet.')));
+  } else links.append(el('a', {
     href: 'https://www.virustotal.com/gui/file/' + hash,
     target:'_blank', rel:'noopener noreferrer', title:tr('Look up this hash', 'Keresés az ellenőrzőösszeg alapján')
   },'VirusTotal',icon('external')));

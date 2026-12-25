@@ -1668,3 +1668,12 @@ dialog::backdrop {
     min-height: 44px;
   }
 }
+
+/* Restore only the illustration after an explicit play action. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-opt-in .pad { animation: float 6s ease-in-out infinite !important; }
+  .motion-opt-in .led { animation: pulse 3s ease-in-out infinite !important; }
+  .motion-opt-in .signals use { animation: send 5s linear infinite !important; }
+  .motion-opt-in .device, .motion-opt-in .circuit { transition: translate .44s ease-out, rotate .38s ease-out !important; }
+}
+#motion { z-index: 3; width: 42px; height: 42px; background: #171622; }

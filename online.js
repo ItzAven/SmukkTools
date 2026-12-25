@@ -22,7 +22,7 @@ function tilt(x = 0, y = 0) {
   hero.style.setProperty('--tilt-y', y * 22 + 'px');
 }
 hero.addEventListener('pointermove', (ev) => {
-  if (paused || reduced.matches || ev.pointerType !== 'mouse') return;
+  if (paused || ev.pointerType !== 'mouse') return;
   const r = hero.getBoundingClientRect();
   tilt((ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5);
 });

@@ -57,3 +57,4 @@
   .proof-top{gap:10px}
   .proof-links {gap:10px 16px}
 }
+.proof-info {font-size:14px;color:var(--muted);line-height:1.55}
