@@ -78,7 +78,11 @@
       "count": 6,
       "sha256": "3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3",
       "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/Brave.fix.bat"
-    }
+    },
+    "iconImage": "",
+    "hidden": false,
+    "featured": false,
+    "vtReportHash": "3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3"
   },
   {
     "id": "53af8868-44f0-4e1c-bcff-c8ef097a43bc",
