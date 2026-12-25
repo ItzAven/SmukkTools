@@ -3,11 +3,6 @@
 const labels = {
   vtReport: ['VirusTotal report URL (optional)', 'VirusTotal-jelentés URL-je (opcionális)'],
   vtHelp: ['Only paste an existing report you have checked for this file. Otherwise leave blank.', 'Csak az ehhez a fájlhoz tartozó, megnyitott és ellenőrzött jelentést add meg. Egyébként hagyd üresen.'],
-  demoMode: ['Try demo without GitHub', 'Kipróbálás GitHub nélkül'],
-  demoNote: [
-    'Demo mode. Changes stay in this tab until you disconnect or reload.',
-    'Demó mód. A módosításaid csak ezen a lapon maradnak meg a leválasztásig vagy az újratöltésig.',
-  ],
   notes: ['Release notes', 'Kiadási megjegyzések'],
   movie: [
     'Demo video · built-in path or GitHub Release MP4 / WebM',
@@ -157,12 +152,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 async function change(previous, replacement) {
   if (busy || !connection) return false;
   setBusy(true);
-  if (!connection.demo) say(tr('Saving to GitHub…', 'Mentés a GitHubra…'));
+  say(tr('Saving to GitHub…', 'Mentés a GitHubra…'));
   const id = (previous || replacement).id;
   let accepted = false;
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const current = connection.demo ? { list: items } : await load();
+      const current = await load();
       const existing = current.list.find((entry) => entry.id === id);
       if (!same(existing, previous || undefined)) throw new Error(t('conflict'));
       const next = current.list.slice();
@@ -177,12 +172,6 @@ async function change(previous, replacement) {
             'Túl nagy a katalógus. Távolíts el néhány képet, vagy használj kisebbeket.'
           )
         );
-      if (connection.demo) {
-        items = next;
-        draw();
-        say(t('demoNote'), 'success');
-        return true;
-      }
       const action = !replacement ? 'Remove' : existing ? 'Update' : 'Add';
       try {
         await api('/contents/programs.json', {
@@ -225,9 +214,7 @@ async function change(previous, replacement) {
 
 function drawEditor() {
   $('editor-title').textContent = editing ? t('edit') + ' — ' + editing.name : t('add');
-  $('save').textContent = connection?.demo
-    ? tr('Apply in demo', 'Alkalmazás a demóban')
-    : t(editing ? 'update' : 'save');
+  $("save").textContent = t(editing ? 'update' : 'save');
   preview();
 }
 
@@ -304,11 +291,6 @@ function localize() {
   setLanguage(labels);
   drawEditor();
   draw();
-  if (connection?.demo) {
-    $('repo-name').textContent = 'SmukkTools 3.0 · DEMO';
-    $('edit-info').textContent = t('demoNote');
-    if ($('status').className !== 'error') say(t('demoNote'));
-  }
   populateAssets();
 }
 function populateAssets() {
@@ -585,7 +567,7 @@ for (const type of ['icon', 'cover']) {
       const image = canvas.toDataURL('image/webp', 0.81);
       if (!validPicture(image)) throw Error();
       pictures[key] = image;
-      say(connection?.demo ? t('demoNote') : '');
+      say('');
       preview();
     } catch {
       say(message, 'error');
@@ -597,39 +579,4 @@ for (const type of ['icon', 'cover']) {
   };
 }
 
-$('demo-mode').onclick = async () => {
-  if (connection || busy) return;
-  setBusy(true);
-  $('token').value = '';
-  try {
-    if (location.protocol === 'file:') {
-      if (!window.smukkOffline)
-        await new Promise((resolve, reject) =>
-          document.head.append(el('script', { src: 'assets/offline.js', onload: resolve, onerror: reject }))
-        );
-      items = window.smukkOffline.map(normalizeTool);
-    } else {
-      const data = await fetch('programs.json', { cache: 'no-cache' });
-      if (!data.ok) throw Error();
-      items = (await data.json()).map(normalizeTool);
-    }
-    const session = { demo: true };
-    connection = session;
-    $('connect-panel').hidden = true;
-    $('panel').hidden = $('disconnect').hidden = false;
-    say(t('demoNote'));
-    localize();
-    publicReleases(items).then((result) => {
-      if (session !== connection) return;
-      assets = result;
-      populateAssets();
-      showDashboard();
-    });
-  } catch {
-    connection = null;
-    say(t('format'), 'error');
-  } finally {
-    setBusy(false);
-  }
-};
 localize();
