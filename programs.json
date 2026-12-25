@@ -60,29 +60,39 @@
     "name": "Brave Password Fix",
     "category": "BRAVE BROWSER",
     "type": "Batch",
-    "version": "2.0",
-    "date": "2026-12-23",
+    "version": "2.1",
+    "date": "2026-12-25",
     "description": "Check, enable or disable Brave’s built-in password manager on Windows. Save your work first. Changing this policy force-closes Brave.",
     "usage": "1. Save your work in Brave. Review the batch file before you run it. It requests administrator access and can change a computer-wide Windows registry policy.\n2. Run the file and press 3 to check the current policy.\n3. Choose 1 to enable the password manager or 2 to disable it. Either change force-closes Brave and tries to restart it.\n4. Open brave://policy to check the result. Select 4 to exit the script.\n\nThis tool cannot recover lost passwords.",
-    "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/Brave.fix.bat",
-    "sha256": "3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3",
+    "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/Brave-Fix.bat",
+    "sha256": "60b3464569ccba0be3bb20c0425a7a7856c7761a8ff3e39d86b2c0fc06dea3f1",
     "descriptionHu": "Ellenőrizd, engedélyezd vagy tiltsd le a Brave jelszókezelőjét Windows alatt. Előbb mentsd a munkád, mert a módosítás kényszerítve bezárja a Brave-et.",
     "usageHu": "1. Mentsd a munkád a Brave-ben. Futtatás előtt nézd át a kötegfájlt. Rendszergazdai jogosultságot kér, és a Windows beállításjegyzékében az egész gépre érvényes házirendet módosíthat.\n2. Indítsd el a fájlt. A 3-as gombbal ellenőrizd az aktuális házirendet.\n3. Az 1-es gomb engedélyezi, a 2-es letiltja a jelszókezelőt. Mindkét módosítás kényszerítve bezárja a Brave-et, majd megpróbálja újraindítani.\n4. Ellenőrizd az eredményt a brave://policy oldalon. A 4-es gombbal léphetsz ki a menüből.\n\nA program nem állítja vissza az elveszett jelszavakat.",
-    "bytes": 3247,
     "notes": "Includes a status check and options to enable or disable the password manager.",
     "notesHu": "Állapotellenőrzés, valamint a jelszókezelő be- és kikapcsolása.",
     "coverImage": "assets/brave-cover.svg",
     "video": "assets/brave.mp4",
-    "githubSnapshot": {
-      "date": "2026-12-24",
-      "count": 6,
-      "sha256": "3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3",
-      "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/Brave.fix.bat"
-    },
     "iconImage": "",
     "hidden": false,
     "featured": false,
-    "vtReportHash": "3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3"
+    "vtReportHash": "60b3464569ccba0be3bb20c0425a7a7856c7761a8ff3e39d86b2c0fc06dea3f1",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "version": "2.0",
+        "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/Brave.fix.bat",
+        "sha256": "3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3",
+        "notes": "Includes a status check and options to enable or disable the password manager.",
+        "notesHu": "Állapotellenőrzés, valamint a jelszókezelő be- és kikapcsolása.",
+        "githubSnapshot": {
+          "date": "2026-12-24",
+          "count": 6,
+          "sha256": "3b6e41a19a34aa6b1c5fdce48b78fef07fa34317415114ff57383449c7e7dad3",
+          "url": "https://github.com/ItzAven/SmukkTools/releases/download/SMUKKTOOLS/Brave.fix.bat"
+        }
+      }
+    ],
+    "bytes": 3247
   },
   {
     "id": "53af8868-44f0-4e1c-bcff-c8ef097a43bc",
