@@ -16,7 +16,7 @@ const sourceIndex = {
     "BraveFix",
     "4.0.2 Beta"
   ],
-  "1ac0e3ca6b93535b5d5c4399c0102802d8cfaa93fb088cfd7d4bbb9bc44ed786": [
+  "dfbe9d7cc9b1a9df59b32506ce5a0d482f836cb8d0abc79fd4e2e958ec3218eb": [
     "SmukkControllerX",
     "0.5.0 Beta"
   ]

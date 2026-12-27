@@ -28,6 +28,14 @@
   #sm-consent div{display:flex;gap:10px;margin-top:16px}
   #sm-consent button{flex:1;background:#30293f;color:#faf8ff;border:1px solid #8e77bd;border-radius:10px;min-height:44px;font:600 15px "DM Sans",sans-serif;cursor:pointer}
   #sm-consent button:hover{background:#493b65}
+  @media(max-width:600px){
+    #sm-consent{right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 16px);padding:12px 14px;font-size:13px;line-height:1.35;max-height:60dvh}
+    #sm-heading{font-size:16px}
+    #sm-consent p{margin:5px 0}
+    #sm-consent a{font-size:13px}
+    #sm-consent div{margin-top:8px;gap:8px}
+    #sm-consent button{font-size:14px}
+  }
   </style><h2 id="sm-heading"></h2><p></p><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer"></a><div><button type="button" id="sm-no"></button><button type="button" id="sm-yes"></button></div>`;
   document.body.append(panel);
   const label = (sel,en,hu) => panel.querySelector(sel).textContent = document.documentElement.lang === 'hu' ? hu : en;

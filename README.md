@@ -23,12 +23,18 @@ Each tool has a 30-second English demo. The site stores preferences and saved it
 Use [GitHub Releases](https://github.com/ItzAven/SmukkTools/releases/tag/SMUKKTOOLS) for the published files. Compare a local file with the [SHA-256 list](SHA256SUMS.txt) before running it.
 
 - **Smukk Sight 3.0** displays a crosshair over other windows on 64-bit Windows 10 or 11 with the Microsoft Edge WebView2 Runtime. Check your game's overlay rules first. Exclusive fullscreen may hide the overlay. The [C# reference source](source/SmukkSight-3.0-reference.zip) builds a different binary from the published EXE. An exact source-to-release match has not been established.
-- **Brave Password Fix 2.0** checks or changes Brave’s machine-wide password manager policy. Read the [exact batch file as plain text](source/Brave.fix.bat.txt) before use. It asks for administrator rights. Changing the policy force-closes Brave, so save your work first. It cannot recover passwords.
+- **Brave Password Fix 2.1** (`Brave-Fix.bat`) is for password saving only. It checks or changes a machine-wide Brave policy and requires administrator rights. Save your work before making changes because the script force-closes Brave. It cannot recover passwords.
+- **Brave Fix 4.0.2 Beta** (`Brave-Fix.exe`) provides a graphical editor for ten policies including password saving, autofill, downloads and Leo. Use it to compare user and machine settings or undo the last saved change.
+- **Smukk Island 1.0 Beta 5 Lite** adds a customizable desktop overlay with media controls and widgets.
+- **Smukk ControllerX 0.5.0 Beta** shows live controller input. Review the [VirusTotal report for this build](https://www.virustotal.com/gui/file/dfbe9d7cc9b1a9df59b32506ce5a0d482f836cb8d0abc79fd4e2e958ec3218eb) before deciding whether to run it. Security vendors have flagged this file.
 
-To calculate both hashes in PowerShell, open the folder containing the two files and run the following command.
+Browse the [tool library](https://itzaven.github.io/SmukkTools/library.html) for demos and instructions. In PowerShell, open the download folder and run this command to inspect the files you downloaded.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\SmukkSight.exe, .\Brave.fix.bat
+'SmukkSight.exe','Brave-Fix.bat','SmukkIsland.exe','Brave-Fix.exe','SmukkControllerX.exe' |
+  Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+  ForEach-Object { Get-FileHash -Algorithm SHA256 -LiteralPath $_ } |
+  Format-List Path, Hash
 ```
 
 If a hash differs, stop and check the release. A match establishes file identity. It does not establish safety. The [verification section](https://itzaven.github.io/SmukkTools/#verify) links to VirusTotal by hash. A report might be unavailable for a new file.

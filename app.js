@@ -80,7 +80,8 @@ const title = (tool) =>
     .replace(/^Crosshair Studio FREE$/, 'Crosshair Studio Free') || tr('Untitled tool', 'Névtelen eszköz');
 const categoryLabel = (value) => {
   if (value === 'BRAVE BROWSER') return 'Brave Browser';
-  if (value === 'Gaming') return tr('Gaming', 'Játék');
+  if (/^desktop$/i.test(value)) return tr('Desktop','Asztali');
+  if (/^gaming$/i.test(value)) return tr('Gaming', 'Játék');
   return value;
 };
 const kind = (tool) =>
