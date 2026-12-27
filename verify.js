@@ -64,29 +64,34 @@ function refreshWarnings(list) {
 
 let chosen='', actual='', filename='', checking=false, failed=false;
 function paintCheck(){
-  const tool=items.find(x=>x.id===chosen);
-  const out=$('comparison'), box=$('selected-app');
+  paintFile();
+  paintApp();
+}
+function paintFile(){
+  const out=$('comparison');
   if(!out)return;
-  box.replaceChildren();
+
   out.className='';
   out.textContent=checking?tr('Calculating…','Számítás…'):failed?tr('Cannot read this file. Maximum size 128 MB.','Nem sikerült beolvasni. A mérethatár 128 MB.'):'';
   if(actual){
     out.append(el('strong',{},filename),el('code',{},actual));
     const match=checkable(items).find(x=>x.sha256.toLowerCase()===actual);
-    if(tool && digestChanged(tool)) out.append(el('p',{className:'changed'},warningText()));
-    else if(tool && hasHash(tool)){
-      const ok=tool.sha256.toLowerCase()===actual;
-      out.append(el('p',{className:ok?'matches':'changed'},ok?tr('Match for ','Egyezés • ')+title(tool):tr('Different hash. Do not run this file.','Eltérő hash. Ne futtasd a fájlt.')));
-    }else if(!tool && match && !digestChanged(match))out.append(el('p',{className:'matches'},tr('Match for ','Egyezés • ')+title(match)));
-    else out.append(el('p',{},tr('No verified match.','Nincs igazolt egyezés.')));
+    if(match && digestChanged(match)) out.append(el('p',{className:'changed'},warningText()));
+    else if(match) out.append(el('p',{className:'matches'},tr('Hash matches ','A hash egyezik • ')+title(match)+' · '+match.version));
+    else out.append(el('p',{},tr('No matching SHA-256 in the library.','Nincs egyező SHA-256 az alkalmazástárban.')));
   }
+}
+function paintApp(){
+  const box=$('selected-app');
+  if(!box)return;
+  box.replaceChildren();
+  const tool=items.find(x=>x.id===chosen);
   if(!tool)return;
   box.append(identity(tool),el('p',{},desc(tool)));
   if(hasHash(tool))box.append(el('code',{},'SHA-256 · '+tool.sha256),evidenceLinks(tool));
   else box.append(el('p',{},tr('No checksum listed.','Nincs közzétett hash.')));
   const src=sourcePanel(tool);
   if(src)box.append(src);
-  box.append(el('button',{type:'button',className:'btn',onclick:()=>showInfo(tool)},tr('Full details & instructions','Részletek és útmutató'),icon('right')));
 }
 function renderProofs(list){
   $('verify').hidden=!list.length;
@@ -95,16 +100,16 @@ function renderProofs(list){
   const prompt=tr('Choose an app','Alkalmazás kiválasztása');
   const select=el('select',{id:'choose-app',ariaLabel:prompt},new Option(prompt,''),...list.map(x=>new Option(title(x)+' · '+x.version,x.id)));
   select.value=chosen;
-  select.onchange=()=>{chosen=select.value;paintCheck()};
+  select.onchange=()=>{chosen=select.value;paintApp()};
   file.onchange=async()=>{
     const f=file.files[0];file.value='';
     if(!f||checking)return;
-    checking=true;actual='';failed=false;filename=f.name;paintCheck();
+    checking=true;actual='';failed=false;filename=f.name;paintFile();
     try{
       if(f.size>128*1024*1024)throw Error();
       const bytes=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());
       actual=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
-    }catch{failed=true}finally{checking=false;paintCheck()}
+    }catch{failed=true}finally{checking=false;paintFile()}
   };
   const lines=checkable(list).map(x=>x.sha256+'  '+decodeName(x.url).replace(/[\r\n]/g,'_')).join('\n');
   $('proofs').replaceChildren(
