@@ -12,7 +12,7 @@
     "id": "37fc94a4-b3d3-4e67-9708-939f28ef1494",
     "descriptionHu": "Tervezz célkeresztet tízféle formából, élő előnézettel. Próbáld ki a böngészőben, vagy jelenítsd meg a kiválasztott monitoron a Windows-alkalmazással.",
     "usageHu": "1. Indítsd el a SmukkSight.exe fájlt 64 bites Windows 10 vagy 11 rendszeren. Microsoft Edge WebView2 Runtime szükséges.\n2. Válassz formát, színt és monitort. A helyzetet az előnézet húzásával állíthatod be.\n3. A célkeresztet a felső gombbal vagy a Ctrl + Shift + X kombinációval kapcsolhatod ki és be.\n4. Mentsd el a profilt, vagy exportáld JSON-fájlként vagy átlátszó PNG-képként.\n\nHasználat előtt ellenőrizd a játék szabályait. Kizárólagos teljes képernyős módban a célkereszt nem mindig jelenik meg.",
-    "featured": true,
+    "featured": false,
     "coverImage": "assets/sight.png",
     "iconImage": "sight/sight.svg",
     "video": "assets/sight.mp4",
@@ -53,6 +53,10 @@
     ],
     "hidden": false,
     "bytes": 72125533,
+    "sourceUrl": "https://github.com/ItzAven/SmukkTools/tree/main/source/SmukkSight",
+    "sourceZip": "source/SmukkSight.zip",
+    "sourceLicense": "",
+    "openSource": false,
     "vtReportHash": "bfb452b354ee8e0bdbbd7cd4b8a4fc2da7aaae62defa36cdc9c45b9564a75061"
   },
   {
