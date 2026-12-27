@@ -84,3 +84,7 @@
 #selected-app h3{font-size:18px}
 #selected-app .btn{min-height:36px;font-size:13px}
 @media(max-width:750px){#verify #proofs{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+.motion-opt-in .portal:before{animation:drift 9s ease-in-out infinite alternate!important}
+.motion-opt-in .tile,.motion-opt-in #verify[open]>:not(summary){animation:rise .35s var(--ease) backwards!important}
+}

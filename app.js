@@ -53,7 +53,8 @@ const t = (key) => tr(...labels[key]);
 const store = readSetting('saved', []);
 const bookmarks = new Set(Array.isArray(store) ? store : []);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = reduced.matches;
+const paused = false;
+document.body.classList.add('motion-opt-in');
 let layout = readSetting('layout', 'grid') === 'rows' ? 'rows' : 'grid';
 let category = '';
 let onlySaved = catalog && new URLSearchParams(location.search).get('saved')==='1';
@@ -520,7 +521,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-reduced.addEventListener('change',()=>{paused=reduced.matches;});
+
 // Each area has a matching 3D render with that switch depressed.
 function animatePad() {
   const pad = document.querySelector('.pad');

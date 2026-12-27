@@ -62,6 +62,7 @@ function refreshWarnings(list) {
   if(!catalog) paintCheck();
 }
 
+function fileMatch(){return checkable(items).find(x=>x.sha256.toLowerCase()===actual)}
 let chosen='', actual='', filename='', checking=false, failed=false;
 function paintCheck(){
   paintFile();
@@ -75,7 +76,7 @@ function paintFile(){
   out.textContent=checking?tr('Calculating…','Számítás…'):failed?tr('Cannot read this file. Maximum size 128 MB.','Nem sikerült beolvasni. A mérethatár 128 MB.'):'';
   if(actual){
     out.append(el('strong',{},filename),el('code',{},actual));
-    const match=checkable(items).find(x=>x.sha256.toLowerCase()===actual);
+    const match=fileMatch();
     if(match && digestChanged(match)) out.append(el('p',{className:'changed'},warningText()));
     else if(match) out.append(el('p',{className:'matches'},tr('Hash matches ','A hash egyezik • ')+title(match)+' · '+match.version));
     else out.append(el('p',{},tr('No matching SHA-256 in the library.','Nincs egyező SHA-256 az alkalmazástárban.')));
@@ -104,11 +105,20 @@ function renderProofs(list){
   file.onchange=async()=>{
     const f=file.files[0];file.value='';
     if(!f||checking)return;
+    chosen='';
+    $('choose-app').value='';
+    paintApp();
     checking=true;actual='';failed=false;filename=f.name;paintFile();
     try{
       if(f.size>128*1024*1024)throw Error();
       const bytes=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());
       actual=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+          const match=fileMatch();
+      if(match && !digestChanged(match)){
+        chosen=match.id;
+        $('choose-app').value=chosen;
+        paintApp();
+      }
     }catch{failed=true}finally{checking=false;paintFile()}
   };
   const lines=checkable(list).map(x=>x.sha256+'  '+decodeName(x.url).replace(/[\r\n]/g,'_')).join('\n');
