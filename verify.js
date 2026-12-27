@@ -47,49 +47,6 @@ function evidenceLinks(tool) {
   return links;
 }
 
-function proofPanel(tool) {
-  const filename = decodeName(tool.url);
-  const digest = tool.sha256.toLowerCase();
-  const status = el('p',{className:'check-result',role:'status'});
-  const picker = el('input',{type:'file',hidden:true});
-  const select = el('button',{type:'button',className:'check-file'},icon('shield'),tr('Check file','Fájl ellenőrzése'));
-  select.setAttribute('aria-label',select.textContent+' – '+filename);
-  select.onclick = () => picker.click();
-  picker.onchange = async () => {
-    const file = picker.files[0];
-    picker.value = '';
-    if (!file) return;
-    select.disabled = true;
-    status.className = 'check-result';
-    status.textContent = tr('Checking…','Ellenőrzés…');
-    try {
-      if (file.size > 128*1024*1024 || !globalThis.crypto?.subtle) {
-        status.textContent = tr('Use PowerShell Get-FileHash for this file or browser.',
-          'Ehhez a fájlhoz vagy böngészőhöz használd a PowerShell Get-FileHash parancsát.');
-        return;
-      }
-      const result = await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
-      const actual = Array.from(new Uint8Array(result),n=>n.toString(16).padStart(2,'0')).join('');
-      if (digestChanged(tool)) {
-        status.classList.add('changed');
-        status.textContent = warningText();
-      } else if (actual === digest) {
-        status.classList.add('matches');
-        status.textContent = file.name + tr(' · Matches the listed SHA-256.', ' · A közzétett SHA-256 egyezik.');
-      } else {
-        status.classList.add('changed');
-        status.textContent = file.name + tr(' · Different SHA-256. Do not run this file.', ' · Eltérő SHA-256. Ne futtasd a fájlt.');
-      }
-    } catch {
-      status.textContent = tr('Could not read the file. Try Get-FileHash in PowerShell.',
-        'A fájl nem olvasható. Próbáld a PowerShell Get-FileHash parancsát.');
-    } finally { select.disabled = digestChanged(tool); }
-  };
-  return el('article',{className:'proof'},
-    el('div',{className:'proof-top'},el('h3',{},filename),select,picker),
-    el('code',{},el('span',{},'SHA-256 '),digest),sourcePanel(tool),evidenceLinks(tool),status);
-}
-
 function decodeName(url) {
   const name = url.split('/').pop().split(/[?#]/)[0];
   try { return decodeURIComponent(name); } catch { return name; }
@@ -98,25 +55,62 @@ const checkable = list => list.filter(tool => safeUrl(tool.url) && hasHash(tool)
 function refreshWarnings(list) {
   checkable(list).forEach((tool,i) => {
     if (!digestChanged(tool)) return;
-    const panel = $('proofs').children[i];
-    if (panel) {
-      panel.querySelector('button').disabled = true;
-      const status = panel.querySelector('.check-result');
-      status.className = 'check-result changed';
-      status.textContent = warningText();
-    }
     const modal = $('info-content');
     if (modal.dataset.id === tool.id && !modal.querySelector('.changed'))
       modal.querySelector('.proof-links')?.append(el('strong',{className:'changed'},warningText()));
   });
+  if(!catalog) paintCheck();
 }
-function renderProofs(list) {
-  const tools = checkable(list);
-  $('verify').hidden = !tools.length;
-  $('proofs').replaceChildren(...tools.map(proofPanel));
-  const link = $('hash-list');
-  link.download = 'SHA256SUMS.txt';
-  const lines = tools.map(tool => tool.sha256.toLowerCase()+'  '+decodeName(tool.url).replace(/[\r\n]/g,'_')+'\n').join('');
-  link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(lines);
-  refreshWarnings(list);
+
+let chosen='', actual='', filename='', checking=false, failed=false;
+function paintCheck(){
+  const tool=items.find(x=>x.id===chosen);
+  const out=$('comparison'), box=$('selected-app');
+  if(!out)return;
+  box.replaceChildren();
+  out.className='';
+  out.textContent=checking?tr('Calculating…','Számítás…'):failed?tr('Cannot read this file. Maximum size 128 MB.','Nem sikerült beolvasni. A mérethatár 128 MB.'):'';
+  if(actual){
+    out.append(el('strong',{},filename),el('code',{},actual));
+    const match=checkable(items).find(x=>x.sha256.toLowerCase()===actual);
+    if(tool && digestChanged(tool)) out.append(el('p',{className:'changed'},warningText()));
+    else if(tool && hasHash(tool)){
+      const ok=tool.sha256.toLowerCase()===actual;
+      out.append(el('p',{className:ok?'matches':'changed'},ok?tr('Match for ','Egyezés • ')+title(tool):tr('Different hash. Do not run this file.','Eltérő hash. Ne futtasd a fájlt.')));
+    }else if(!tool && match && !digestChanged(match))out.append(el('p',{className:'matches'},tr('Match for ','Egyezés • ')+title(match)));
+    else out.append(el('p',{},tr('No verified match.','Nincs igazolt egyezés.')));
+  }
+  if(!tool)return;
+  box.append(identity(tool),el('p',{},desc(tool)));
+  if(hasHash(tool))box.append(el('code',{},'SHA-256 · '+tool.sha256),evidenceLinks(tool));
+  else box.append(el('p',{},tr('No checksum listed.','Nincs közzétett hash.')));
+  const src=sourcePanel(tool);
+  if(src)box.append(src);
+  box.append(el('button',{type:'button',className:'btn',onclick:()=>showInfo(tool)},tr('Full details & instructions','Részletek és útmutató'),icon('right')));
+}
+function renderProofs(list){
+  $('verify').hidden=!list.length;
+  const file=el('input',{type:'file',hidden:true});
+  const pick=el('button',{type:'button',className:'hash-btn',onclick:()=>file.click()},icon('shield'),tr('Choose file','Fájl kiválasztása'),el('small',{},'SHA-256'));
+  const prompt=tr('Choose an app','Alkalmazás kiválasztása');
+  const select=el('select',{id:'choose-app',ariaLabel:prompt},new Option(prompt,''),...list.map(x=>new Option(title(x)+' · '+x.version,x.id)));
+  select.value=chosen;
+  select.onchange=()=>{chosen=select.value;paintCheck()};
+  file.onchange=async()=>{
+    const f=file.files[0];file.value='';
+    if(!f||checking)return;
+    checking=true;actual='';failed=false;filename=f.name;paintCheck();
+    try{
+      if(f.size>128*1024*1024)throw Error();
+      const bytes=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());
+      actual=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+    }catch{failed=true}finally{checking=false;paintCheck()}
+  };
+  const lines=checkable(list).map(x=>x.sha256+'  '+decodeName(x.url).replace(/[\r\n]/g,'_')).join('\n');
+  $('proofs').replaceChildren(
+    el('div',{className:'check-side'},pick,file,el('div',{id:'comparison',role:'status'}),
+      el('p',{},tr('Checked on your device. A matching hash does not guarantee safety.','A fájl a gépeden marad. Az egyező hash önmagában nem jelent biztonságot.')),
+      el('a',{href:'data:text/plain;charset=utf-8,'+encodeURIComponent(lines),download:'SHA256SUMS.txt'},tr('Download SHA-256 list','SHA-256 lista letöltése'))),
+    el('div',{className:'check-side'},select,el('div',{id:'selected-app',ariaLive:'polite'})));
+  paintCheck();
 }

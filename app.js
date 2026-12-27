@@ -53,7 +53,7 @@ const t = (key) => tr(...labels[key]);
 const store = readSetting('saved', []);
 const bookmarks = new Set(Array.isArray(store) ? store : []);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = readSetting('paused', false) || reduced.matches;
+let paused = reduced.matches;
 let layout = readSetting('layout', 'grid') === 'rows' ? 'rows' : 'grid';
 let category = '';
 let onlySaved = catalog && new URLSearchParams(location.search).get('saved')==='1';
@@ -520,24 +520,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-function syncMotion() {
-  document.body.classList.toggle('motion-opt-in', reduced.matches && !paused);
-  document.body.classList.toggle('paused', paused);
-  $('motion').replaceChildren(icon(paused ? 'play' : 'pause'));
-  $('motion').dataset.label = paused ? 'resume' : 'pause';
-  $('motion').title = t($('motion').dataset.label);
-  $('motion').setAttribute('aria-label', $('motion').title);
-}
-$('motion').onclick = () => {
-  paused = !paused;
-  saveSetting('paused', paused);
-  syncMotion();
-};
-reduced.addEventListener('change', () => {
-  paused = reduced.matches || readSetting('paused', false);
-  syncMotion();
-});
-
+reduced.addEventListener('change',()=>{paused=reduced.matches;});
 // Each area has a matching 3D render with that switch depressed.
 function animatePad() {
   const pad = document.querySelector('.pad');
@@ -616,7 +599,7 @@ function animatePad() {
   });
   pad.addEventListener('pointercancel', () => show(-1));
   reduced.addEventListener('change', () => show(-1));
-  $('motion').addEventListener('click', () => show(-1));
+
 }
 function localize() {
   setLanguage(labels);
@@ -628,7 +611,7 @@ function localize() {
   }
   if (state === 'ready' && !catalog) renderProofs(items);
   $('q').placeholder = t('search');
-  syncMotion();
+
   makeChips();
   render();
 }

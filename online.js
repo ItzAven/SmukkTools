@@ -12,6 +12,7 @@ $('theme').onchange = (e) => {
   saveSetting('theme', e.target.value);
 };
 const hero = document.querySelector('.hero');
+if(hero){
 const hardware = hero.querySelector('.device'),
   traces = hero.querySelector('.circuit');
 function tilt(x = 0, y = 0) {
@@ -27,9 +28,10 @@ hero.addEventListener('pointermove', (ev) => {
   tilt((ev.clientX - r.left) / r.width - 0.5, (ev.clientY - r.top) / r.height - 0.5);
 });
 hero.addEventListener('pointerleave', () => tilt());
-$('motion').addEventListener('click', () => tilt());
+
 reduced.addEventListener('change', () => tilt());
 
+}
 const tools = [
   ['target', 'Smukk Sight', 'Smukk Sight', 'Crosshair designer', 'Célkereszt-tervező', null],
   ['palette', 'Color picker', 'Színválasztó', 'HEX ↔ RGB', 'HEX ↔ RGB', colorLab],
@@ -82,6 +84,7 @@ function watchDemo(src, name) {
   player.playDemo();
 }
 function renderOnline() {
+  if (!$('webtools')) return;
   $('webtools').replaceChildren(
     ...tools.map(([symbol, en, hu, copy, help, callback]) => {
       const text = tr(en, hu);
