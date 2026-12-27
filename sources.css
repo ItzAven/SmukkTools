@@ -1,0 +1,9 @@
+.src-box{display:grid;gap:14px;min-width:0;margin:16px 0;padding:18px;border:1px solid #9682ef52;border-radius:16px;background:linear-gradient(120deg,#8870ed17,#7289fd05);overflow-wrap:anywhere}
+.src-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.src-box small{color:inherit;opacity:.8;line-height:1.55}
+.src-box input:not([type=checkbox]){width:100%;min-width:0}
+.src-box .src-switch{display:flex;align-items:center;gap:10px;flex-direction:row}
+.src-switch input{width:18px;height:18px;accent-color:#ae95ff}
+.src-git{width:19px;height:19px;fill:currentColor}
+.src-box .btn{font-size:13px;white-space:normal;min-width:0}
+@media(max-width:550px){.src-row .btn{width:100%;justify-content:center}.src-box{padding:12px}}

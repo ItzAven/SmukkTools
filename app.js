@@ -83,7 +83,7 @@ const kind = (tool) =>
 
 let liveAssets = [];
 function download(tool) {
-  if (!safeUrl(tool.url) || digestChanged(tool))
+  if (wrongFile(tool) || !safeUrl(tool.url) || digestChanged(tool))
     return el('span', { className: 'unavailable' }, tr('Download unavailable', 'Nem tölthető le'));
   return el(
     'a',
@@ -216,6 +216,7 @@ function designerLink() {
 function releaseLine(tool, withVideo = false) {
   const line = el('div', { className: 'release-line' });
   const recent = Date.now() - Date.parse(tool.date);
+  if (sourceData(tool).openSource) line.append(el('span',{className:'flag'},tr('Open source','Nyílt forráskód')));
   if (tool.featured) line.append(el('span', { className: 'flag' }, tr('Featured', 'Kiemelt')));
   if (recent >= -86400000 && recent < 14 * 86400000)
     line.append(
@@ -351,6 +352,7 @@ function showInfo(tool) {
     el('p', {}, desc(tool)),
     ...(usage ? [el('h3', {}, tr('How to use', 'Használati útmutató')), ...instructions] : []),
     ...(tool.sha256 ? [el('h3', {}, 'SHA-256'), el('div', { className: 'checksum' }, code, copy)] : []),
+    sourcePanel(tool),
     evidenceLinks(tool),
     historyBlock(tool),
     el('div', { className: 'dialog-bottom' }, el('span', {}, meta), download(tool))
@@ -360,6 +362,7 @@ function showInfo(tool) {
   $('info').scrollTop = 0;
 }
 $('info').addEventListener('close', () => {
+  if ($('info').open) return;
   $('info-content').replaceChildren();
   delete $('info-content').dataset.id;
   const url = new URL(location.href);

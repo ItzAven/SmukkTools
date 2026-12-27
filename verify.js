@@ -27,7 +27,7 @@ function evidenceLinks(tool) {
   const hash = tool.sha256.toLowerCase();
   const links = el('div', {className:'proof-links'});
   const source = sourceSnapshots.get(hash);
-  if (source) {
+  if (source && !sourceData(tool).sourceUrl && !Object.hasOwn(tool,"sourceUrl")) {
     const link = el('a', {href:source[0], target:'_blank', rel:'noopener noreferrer'}, tr(source[1],source[2]));
     if (source[0].endsWith('.zip')) link.download = 'SmukkSight-3.0-reference.zip';
     links.append(link);
@@ -87,7 +87,7 @@ function proofPanel(tool) {
   };
   return el('article',{className:'proof'},
     el('div',{className:'proof-top'},el('h3',{},filename),select,picker),
-    el('code',{},el('span',{},'SHA-256 '),digest),evidenceLinks(tool),status);
+    el('code',{},el('span',{},'SHA-256 '),digest),sourcePanel(tool),evidenceLinks(tool),status);
 }
 
 function decodeName(url) {

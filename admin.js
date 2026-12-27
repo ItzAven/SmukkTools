@@ -1,6 +1,12 @@
 'use strict';
 
 const labels = {
+  srcTitle:['Source code · optional','Forráskód · opcionális'],
+  srcLink:['GitHub source URL','GitHub-forrás címe'],
+  srcArchive:['Source ZIP · local path or GitHub URL','Forrás ZIP · helyi útvonal vagy GitHub-cím'],
+  srcLicense:['License','Licenc'],
+  srcOpen:['Open source','Nyílt forráskód'],
+  srcHint:['Upload the folder and ZIP to source/ first. Only mark Open source if the project grants an open-source license. Clear all fields to hide the links.','Először töltsd fel a mappát és a ZIP-et a source/ alá. Csak nyílt licencű projektnél kapcsold be a jelvényt. A linkek elrejtéséhez ürítsd a mezőket és kapcsold ki a jelvényt.'],
   vtReport: ['VirusTotal report URL (optional)', 'VirusTotal-jelentés URL-je (opcionális)'],
   vtHelp: ['Only paste an existing report you have checked for this file. Otherwise leave blank.', 'Csak az ehhez a fájlhoz tartozó, megnyitott és ellenőrzött jelentést add meg. Egyébként hagyd üresen.'],
   notes: ['Release notes', 'Kiadási megjegyzések'],
@@ -230,6 +236,7 @@ function draw() {
         className: 'btn',
         onclick: () => {
           editing = tool;
+          setSource(sourceData(tool));
           $('asset').value = '';
           for (const field of fields) $(field).value = tool[field];
           $('hiddenTool').checked = !!tool.hidden;
@@ -370,6 +377,15 @@ $('disconnect').onclick = () => {
   say(tr('Disconnected. Token cleared.', 'Kapcsolat bontva. A tokent töröltük.'), 'success');
 };
 
+function setSource(data){
+  for(const key of ['sourceUrl','sourceZip','sourceLicense']) $(key).value=data[key]||'';
+  $('openSource').checked=!!data.openSource;
+  preview();
+}
+function readSource(){
+  return {sourceUrl:clean($('sourceUrl').value), sourceZip:clean($('sourceZip').value),
+    sourceLicense:clean($('sourceLicense').value),openSource:$('openSource').checked};
+}
 $('asset').onchange = () => {
   const asset = assets[$('asset').value];
   if (!asset) return;
@@ -378,6 +394,9 @@ $('asset').onchange = () => {
   $('version').value = clean(asset.tag);
   $('date').value = clean(asset.updated_at).slice(0, 10);
   $('sha256').value = clean(asset.digest).replace(/^sha256:/i, '');
+  const match=sourceIndex[$('sha256').value.toLowerCase()];
+  if(Array.isArray(match)) $('version').value=match[1];
+  setSource(knownSource({sha256:$('sha256').value,version:$('version').value}));
 };
 $('sha256').addEventListener('input', () => { $('vtReport').value = ''; });
 $('url').oninput = () => {
@@ -396,6 +415,11 @@ $('form').onsubmit = async (e) => {
   const tool = { ...editing, id: editing?.id || crypto.randomUUID?.() || String(Date.now()) };
   for (const field of fields) tool[field] = clean($(field).value);
   Object.assign(tool, pictures, { hidden: $('hiddenTool').checked, featured: $('featured').checked });
+  Object.assign(tool,readSource());
+  if(!tool.hidden && wrongFile(tool))return say(tr('File extension does not match the selected type.','A fájl kiterjesztése nem egyezik a kiválasztott típussal.'),'error');
+  if((tool.sourceUrl||tool.sourceZip||tool.sourceLicense||tool.openSource)&&!validSource(tool.sourceUrl))return say(tr('Enter a GitHub project or folder URL.','Add meg a GitHub-projekt vagy -mappa URL-jét.'),'error');
+  if(tool.sourceZip&&!validSource(tool.sourceZip,true))return say(tr('Use source/name.zip or a GitHub ZIP URL.','Adj meg source/nev.zip útvonalat vagy GitHub ZIP-címet.'),'error');
+  if(tool.openSource&&!tool.sourceLicense)return say(tr('Specify the open-source license.','Add meg a nyílt licenc nevét.'),'error');
   delete tool.vtReportHash;
   const report = $('vtReport').value.trim();
   if (report) {
@@ -493,6 +517,8 @@ function setImages(item) {
   $('iconUpload').value = $('coverUpload').value = '';
 }
 function preview() {
+  const sourceCard=sourcePanel(readSource());
+  $('srcPreview').replaceChildren(...(sourceCard?[sourceCard]:[]));
   const value = (key) => clean($(key).value);
   const iconPic = validPicture(pictures.iconImage)
     ? el('img', { src: pictures.iconImage, alt: '' })

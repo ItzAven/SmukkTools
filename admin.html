@@ -14,7 +14,9 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css?v=3.0.0" />
     <script defer src="shared.js?v=3.2.1"></script>
-    <script defer src="admin.js?v=3.2.2"></script>
+    <script defer src="sources.js?v=3.3.0"></script>
+    <link rel="stylesheet" href="sources.css?v=3.3.0" />
+    <script defer src="admin.js?v=3.3.0"></script>
     <link rel="stylesheet" href="v3.css?v=3.0.0" />
   </head>
   <body class="admin-page">
@@ -180,6 +182,15 @@
               <span data-t="movie"></span>
               <input id="video" spellcheck="false" placeholder="assets/sight.mp4" />
             </label>
+            <section class="src-box">
+              <strong data-t="srcTitle"></strong>
+              <label><span data-t="srcLink"></span><input id="sourceUrl" type="url" placeholder="https://github.com/ItzAven/SmukkTools/tree/main/source/SmukkSight" /></label>
+              <label><span data-t="srcArchive"></span><input id="sourceZip" placeholder="source/SmukkSight.zip" /></label>
+              <label><span data-t="srcLicense"></span><input id="sourceLicense" maxlength="70" placeholder="MIT, Apache-2.0…" /></label>
+              <label class="src-switch"><input id="openSource" type="checkbox"/><span data-t="srcOpen"></span></label>
+              <small data-t="srcHint"></small>
+              <div id="srcPreview"></div>
+            </section>
             <div class="form-row uploads">
               <div>
                 <label>
