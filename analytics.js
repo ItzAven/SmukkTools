@@ -3,7 +3,7 @@
   if (!/^https?:$/.test(location.protocol) || location.hostname === 'sight.smukk.invalid') return;
   const id = 'G-L2WGP2JS5F', key = 'smukk.ga4.v1', flag = 'ga-disable-' + id;
   const sight = !!document.querySelector('.web-guide');
-  const root = new URL(sight ? '../' : './', location.href);
+  const root = new URL(document.body.dataset.root || (sight ? '../' : './'), location.href);
   let running = false;
   window[flag] = true;
   const read = () => {
@@ -63,12 +63,13 @@
     try {ref = new URL(document.referrer).origin + '/';} catch {}
     tag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,
       cookie_prefix:'smukk',cookie_domain:'none',cookie_path:root.pathname,cookie_expires:15552000,
-      page_location:new URL(sight?'sight/':'',root).href,page_referrer:ref});
+      page_location:location.origin+location.pathname,page_referrer:ref});
     const js=document.createElement('script');
     js.async=true;
     js.referrerPolicy='origin';
     js.src='https://www.googletagmanager.com/gtag/js?id='+id;
     document.head.append(js);
+    event('app_view',document.body.dataset.tool);
   }
   function apply(value){
     panel.hidden = value === 'yes' || value === 'no';
@@ -96,9 +97,9 @@
   document.addEventListener('click',e=>{
     if(!running) return;
     const a=e.target.closest('a');
-    if(a?.matches('.download,#get')){
+    if(a?.matches('.download[href],#get')){
       const file=new URL(a.href).pathname.split('/').pop();
-      event('download_click',file==='SmukkSight.exe'?'sight':file==='Brave.fix.bat'?'brave':'other');
+      event('download_click',a.closest('[data-tool]')?.dataset.tool || (sight?'smukk-sight':'other'));
     }
     const tile=e.target.closest('.web-tool');
     if(tile) event('tool_open',['sight','palette','keyboard','reaction','image'][Array.from(document.querySelectorAll('.web-tool')).indexOf(tile)]);
@@ -110,6 +111,6 @@
     const v=e.target;
     if(!running || v.tagName!=='VIDEO' || played.has(v))return;
     played.add(v);
-    event('demo_start',/^assets\/(sight|brave|palette|keyboard|mouse|image)\.mp4$/.exec(v.dataset.movie)?.[1] || 'other');
+    event('demo_start',v.closest('[data-tool]')?.dataset.tool || /^assets\/(sight|brave|palette|keyboard|mouse|image)\.mp4$/.exec(v.dataset.movie)?.[1] || 'other');
   },true);
 })();

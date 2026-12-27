@@ -14,9 +14,10 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css?v=3.0.0" />
     <script defer src="shared.js?v=3.2.1"></script>
-    <script defer src="sources.js?v=3.3.0"></script>
+    <script defer src="sources.js?v=3.6.0"></script>
     <link rel="stylesheet" href="sources.css?v=3.3.0" />
-    <script defer src="admin.js?v=3.3.0"></script>
+    <script defer src="seo.js?v=3.6.0"></script>
+    <script defer src="admin.js?v=3.6.0"></script>
     <link rel="stylesheet" href="v3.css?v=3.0.0" />
   </head>
   <body class="admin-page">
@@ -25,7 +26,7 @@
         <a class="brand" href="index.html">
           <img src="assets/mark.svg" width="36" height="36" alt="" />
           SmukkTools
-          <small class="version-mark">3.0</small>
+          <small class="version-mark">3.6</small>
         </a>
         <a class="admin-link details" href="index.html">
           <i data-icon="left"></i>
@@ -94,7 +95,7 @@
       <div id="panel" class="admin-grid" hidden>
         <section class="panel">
           <h2 id="editor-title">Add a new tool</h2>
-          <form id="form">
+          <form id="form"><p data-t="seoNote"></p>
             <label>
               <span data-t="file">Release asset</span>
               <select id="asset"></select>
@@ -125,7 +126,9 @@
               </label>
             </div>
             <label>
-              <span data-t="date">Release date</span>
+              <span data-t="req"></span><input id="system" maxlength="180" placeholder="Windows 10 / 11 x64">
+            </label><label><span data-t="reqHu"></span><input id="systemHu" maxlength="180">
+            </label><label><span data-t="date">Release date</span>
               <input id="date" type="date" />
             </label>
             <label>

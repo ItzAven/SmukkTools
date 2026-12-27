@@ -1,6 +1,9 @@
 'use strict';
 
 const labels = {
+  seoNote:['Automatic publishing · EN + HU pages, Open Graph, sitemap and SHA-256 list. The public URL stays the same when you rename a tool.','Automatikus közzététel · EN + HU aloldalak, Open Graph, sitemap és SHA-256 lista. Átnevezéskor megmarad a webcím.'],
+  req:['System requirements (EN)','Rendszerkövetelmények (EN)'],
+  reqHu:['System requirements (HU)','Rendszerkövetelmények (HU)'],
   srcTitle:['Source code · optional','Forráskód · opcionális'],
   srcLink:['GitHub source URL','GitHub-forrás címe'],
   srcArchive:['Source ZIP · local path or GitHub URL','Forrás ZIP · helyi útvonal vagy GitHub-cím'],
@@ -50,8 +53,8 @@ const labels = {
   clear: ['Clear form', 'Űrlap törlése'],
   published: ['Library entries', 'Eszköztár bejegyzései'],
   editInfo: [
-    'Edits update programs.json on the default branch. Removing a tool keeps its release file on GitHub.',
-    'A változtatások az alapértelmezett ág programs.json fájljába kerülnek. Ha eltávolítasz egy eszközt a listából, a fájl megmarad a GitHubon.',
+    'Each save rebuilds bilingual app pages, the sitemap and SHA-256 list. Removing a tool keeps its release file on GitHub.',
+    'Mentéskor az appoldalak, a sitemap és a hashlista is frissül. Ha eltávolítasz egy eszközt a listából, a fájl megmarad a GitHubon.',
   ],
   add: ['Add a tool', 'Új eszköz'],
   save: ['Publish tool', 'Közzététel'],
@@ -104,9 +107,9 @@ function setBusy(active) {
   for (const id of ['connect', 'disconnect', 'save', 'language']) $(id).disabled = active;
 }
 
-async function api(path, body) {
+async function api(path, body, method='POST') {
   const response = await fetch(connection.base + path, {
-    method: body ? 'PUT' : 'GET',
+    method: body ? method : 'GET',
     cache: 'no-store',
     redirect: 'error',
     headers: {
@@ -130,10 +133,10 @@ const decode = (value) =>
 const encode = (value) =>
   btoa(Array.from(new TextEncoder().encode(value), (byte) => String.fromCharCode(byte)).join(''));
 
-async function load() {
+async function load(ref=connection.branch) {
   let file;
   try {
-    file = await api('/contents/programs.json?ref=' + encodeURIComponent(connection.branch));
+    file = await api('/contents/programs.json?ref=' + encodeURIComponent(ref));
   } catch (error) {
     if (error.status === 404) return { list: [] };
     throw error;
@@ -163,7 +166,10 @@ async function change(previous, replacement) {
   let accepted = false;
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const current = await load();
+      const branch=connection.branch.split('/').map(encodeURIComponent).join('/');
+      const head=await api('/git/ref/heads/'+branch);
+      const parent=head.object.sha;
+      const current = await load(parent);
       const existing = current.list.find((entry) => entry.id === id);
       if (!same(existing, previous || undefined)) throw new Error(t('conflict'));
       const next = current.list.slice();
@@ -180,12 +186,20 @@ async function change(previous, replacement) {
         );
       const action = !replacement ? 'Remove' : existing ? 'Update' : 'Add';
       try {
-        await api('/contents/programs.json', {
-          message: action + ' ' + (replacement || existing).name,
-          branch: connection.branch,
-          sha: current.sha,
-          content: encode(content),
-        });
+        const files=SEO.generate(next);
+        files['programs.json']=content;
+        const commit=await api('/git/commits/'+parent);
+        const tree=Object.entries(files).map(([path,content])=>({path,mode:'100644',type:'blob',content}));
+        const removed=Object.keys(SEO.generate(current.list)).filter(path=>!(path in files));
+        if(removed.length){
+          const snapshot=await api('/git/trees/'+commit.tree.sha+'?recursive=1');
+          if(snapshot.truncated)throw Error('Incomplete file list. Save cancelled.');
+          for(const path of removed)if(snapshot.tree.some(f=>f.type==='blob'&&f.path===path))
+            tree.push({path,mode:'100644',type:'blob',sha:null});
+        }
+        const updated=await api('/git/trees',{base_tree:commit.tree.sha,tree});
+        const saved=await api('/git/commits',{message:action+' '+(replacement||existing).name+' and refresh app pages',tree:updated.sha,parents:[parent]});
+        await api('/git/refs/heads/'+branch,{sha:saved.sha,force:false},'PATCH');
         accepted = true;
         break;
       } catch (error) {
@@ -236,6 +250,8 @@ function draw() {
         className: 'btn',
         onclick: () => {
           editing = tool;
+          $('system').value=tool.system||'';
+          $('systemHu').value=tool.systemHu||'';
           setSource(sourceData(tool));
           $('asset').value = '';
           for (const field of fields) $(field).value = tool[field];
@@ -286,7 +302,8 @@ function draw() {
           ),
           el('small', {}, [tool.category, tool.type, tool.version].filter(Boolean).join(' · '))
         ),
-        el('div', { className: 'form-actions' }, edit, remove)
+        el('div', { className: 'form-actions' }, edit, remove,
+          tool.hidden?null:el('a',{className:'btn',href:SEO.path(tool,lang==='hu'),target:'_blank',rel:'noopener'},tr('App page ↗','Appoldal ↗')))
       )
     );
   }
@@ -462,6 +479,15 @@ $('form').onsubmit = async (e) => {
       tr('Name, category and description are required.', 'A név, kategória és leírás kötelező.'),
       'error'
     );
+  tool.system=clean($('system').value);
+  tool.systemHu=clean($('systemHu').value);
+  tool.slug=SEO.slug(editing||tool);
+  if(!editing && items.some(x=>SEO.slug(x)===tool.slug))tool.slug+='-'+tool.id.slice(0,8);
+  if(asset?.digest?.startsWith('sha256:')){
+    const sha=asset.digest.slice(7).toLowerCase();
+    if(tool.sha256 && tool.sha256.toLowerCase()!==sha)return say(tr('Release hash mismatch.','Eltérő kiadási hash.'),'error');
+    tool.sha256=sha;
+  }
   if (await change(editing, tool)) $('form').reset();
 };
 

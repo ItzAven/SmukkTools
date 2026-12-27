@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://itzaven.github.io/SmukkTools/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/library.html</loc></url>
   <url><loc>https://itzaven.github.io/SmukkTools/sight/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/smukk-sight/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/smukk-sight/hu/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/brave-password-fix/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/brave-password-fix/hu/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/smukk-island/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/smukk-island/hu/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/brave-fix/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/brave-fix/hu/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/controllerx/</loc></url>
+  <url><loc>https://itzaven.github.io/SmukkTools/apps/controllerx/hu/</loc></url>
 </urlset>

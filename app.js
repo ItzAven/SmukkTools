@@ -2,6 +2,7 @@
 
 const catalog = document.body.classList.contains('catalog');
 const labels = {
+  directory:['App index','Alkalmazásjegyzék'],
   goHome:['← Back','← Vissza'],
   enter:['Open library','Alkalmazástár megnyitása'],
   safety:['Verify downloads · VirusTotal & SHA-256','Letöltések ellenőrzése · VirusTotal és SHA-256'],
@@ -95,6 +96,7 @@ function download(tool) {
     'a',
     {
       className: 'btn primary download',
+      'title': title(tool),
       href: tool.url,
       ...(tool.url === localSight ? { download: 'SmukkSight.exe' } : { target: '_blank' }),
       rel: 'noopener noreferrer',
@@ -164,23 +166,14 @@ function card(tool) {
       showSavedCount();
     }
   };
-  const details = el(
-    'button',
-    {
-      className: 'details',
-      type: 'button',
-      onclick: () => showInfo(tool),
-      ariaLabel: tr('View details for ', 'Részletek – ') + title(tool),
-    },
-    tr('View details', 'Részletek'),
-    icon('right')
-  );
+  const details=el('a',{className:'details',href:SEO.path(tool,lang==='hu'),ariaLabel:title(tool)},tr('View details','Részletek'),icon('right'));
   const node = el('article',{className:'tile'},identity(tool),save,
     el('div',{className:'tile-actions'},details,
       validMovie(tool.video)?demoButton(tool.video,title(tool)):null,download(tool)));
   node.dataset.tone = /island/i.test(tool.name)?'pink':/controller/i.test(tool.name)?'mint':kind(tool);
   node.onclick = e=>{if(!e.target.closest('button,a,.unavailable')) showInfo(tool)};
   node.dataset.id = tool.id;
+  node.dataset.tool=SEO.slug(tool);
   return node;
 }
 
@@ -194,7 +187,11 @@ function demoButton(src, name) {
       type: 'button',
       title: label,
       ariaLabel: label,
-      onclick: () => watchDemo(src, name),
+      onclick: (e) => {
+        watchDemo(src,name);
+        const v=document.querySelector('#lab video');
+        if(v)v.dataset.tool=e.currentTarget.closest('[data-tool]')?.dataset.tool||'';
+      },
     },
     icon('play'),
     tr('Demo', 'Videó'),
@@ -259,10 +256,10 @@ function extraInfo(tool) {
   );
   share.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(new URL(SEO.path(tool,lang==='hu'),location.href).href);
       share.replaceChildren(icon('check'), tr('Copied', 'Kimásolva'));
     } catch {
-      const input = el('input', { readOnly: true, value: location.href });
+      const input = el('input', { readOnly: true, value: new URL(SEO.path(tool,lang==='hu'),location.href).href });
       share.replaceWith(input);
       input.select();
     }
@@ -297,6 +294,7 @@ function showInfo(tool) {
     history.replaceState(null, '', url);
   } catch {}
   $('info-content').dataset.id = tool.id;
+  $('info-content').dataset.tool=SEO.slug(tool);
   const usage = guide(tool);
   const instructions = [];
   let group = el('ol');
@@ -654,6 +652,7 @@ async function loadTools() {
 }
 $('year').textContent = new Date().getFullYear();
 localize();
+if(location.hash==='#verify' && $('verify')) $('verify').open=true;
 if(!catalog) animatePad();
 else if(location.search.includes('search=1')) $('q').focus();
 loadTools();
