@@ -1,6 +1,10 @@
 'use strict';
 
+const catalog = document.body.classList.contains('catalog');
 const labels = {
+  goHome:['← Back','← Vissza'],
+  enter:['Open library','Alkalmazástár megnyitása'],
+  safety:['Verify downloads · VirusTotal & SHA-256','Letöltések ellenőrzése · VirusTotal és SHA-256'],
   intro: ["Design a crosshair, test your keyboard or convert images in your browser. Download Windows tools for your desktop.", "Tervezz célkeresztet, teszteld a billentyűzeted vagy alakíts át képeket a böngésződben. Windowsra is találsz letölthető eszközöket."],
   inBrowser: ["Pick a color and copy its HEX or RGB value, test keys and reaction time, or convert PNG, JPEG and WebP files locally.", "Másolj HEX- vagy RGB-színkódot, teszteld a billentyűket és a reakcióidődet, vagy alakíts át PNG-, JPEG- és WebP-fájlokat a saját eszközödön."],
   aboutText: ["SmukkTools is a collection of free tools in English and Hungarian. Try the browser versions first. The Windows overlay and Brave policy controls require separate downloads.", "A SmukkTools ingyenes, magyar és angol nyelvű eszközök gyűjteménye. Kezdd a böngészős változatokkal. A Windows felett megjelenő célkereszthez és a Brave házirendjének módosításához külön letöltés szükséges."],
@@ -52,7 +56,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = readSetting('paused', false) || reduced.matches;
 let layout = readSetting('layout', 'grid') === 'rows' ? 'rows' : 'grid';
 let category = '';
-let onlySaved = false;
+let onlySaved = catalog && new URLSearchParams(location.search).get('saved')==='1';
 let items = [];
 let state = 'loading';
 let noticeTimer;
@@ -169,21 +173,11 @@ function card(tool) {
     tr('View details', 'Részletek'),
     icon('right')
   );
-  const node = el(
-    'article',
-    { className: 'card ' + kind(tool) },
-    identity(tool),
-    save,
-    el('p', { className: 'description' }, desc(tool)),
-    releaseLine(tool, true),
-    el(
-      'div',
-      { className: 'card-actions' },
-      details,
-      tool.webDesigner ? designerLink() : null,
-      download(tool)
-    )
-  );
+  const node = el('article',{className:'tile'},identity(tool),save,
+    el('div',{className:'tile-actions'},details,
+      validMovie(tool.video)?demoButton(tool.video,title(tool)):null,download(tool)));
+  node.dataset.tone = /island/i.test(tool.name)?'pink':/controller/i.test(tool.name)?'mint':kind(tool);
+  node.onclick = e=>{if(!e.target.closest('button,a,.unavailable')) showInfo(tool)};
   node.dataset.id = tool.id;
   return node;
 }
@@ -243,7 +237,7 @@ function releaseLine(tool, withVideo = false) {
   return line;
 }
 function updateAssetInfo() {
-  for (const node of document.querySelectorAll('.card[data-id],#info-content[data-id]')) {
+  for (const node of document.querySelectorAll('.tile[data-id],#info-content[data-id]')) {
     const tool = items.find((item) => item.id === node.dataset.id);
     if (!tool) continue;
     node.querySelector('.release-line')?.replaceWith(releaseLine(tool, node.matches('.card')));
@@ -423,7 +417,7 @@ function render() {
   $('clear').hidden = !$('q').value;
   document.querySelector('kbd').hidden = !$('clear').hidden;
   showSavedCount();
-  if (state === 'loading') return;
+  if (!catalog || state === 'loading') return;
   if (state === 'failed') {
     $('count').textContent = '–';
     return empty(
@@ -445,7 +439,7 @@ function render() {
       ? title(a).localeCompare(title(b), lang)
       : (sort === 'old' ? 1 : -1) * a.date.localeCompare(b.date)
   );
-  hits.sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+
   $('count').textContent = hits.length;
   $('list').replaceChildren(...hits.map(card));
   updateAssetInfo();
@@ -480,10 +474,11 @@ function resetFilters(saved = false) {
 }
 
 $('saved').onclick = () => {
+  if(!catalog) return location.assign('library.html?saved=1');
   resetFilters(!onlySaved);
   $('library').scrollIntoView();
 };
-$('explore').onclick = $('nav-library').onclick = () => resetFilters();
+
 $('q').oninput = render;
 $('sort').onchange = render;
 $('clear').onclick = () => {
@@ -515,6 +510,7 @@ document.addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) {
     e.preventDefault();
+    if(!catalog) return location.assign('library.html?search=1');
     $('q').focus({ preventScroll: true });
     $('library').scrollIntoView();
   }
@@ -626,7 +622,11 @@ function localize() {
   setLanguage(labels);
   document.title = tr('SmukkTools | Free Windows Utilities & Browser Tools', 'SmukkTools | Ingyenes Windows- és böngészős eszközök');
   document.querySelector('meta[name=description]').content = tr('Design a custom crosshair, test your keyboard and reaction time, or convert an image in your browser. Explore Smukk Sight and Brave Password Fix for Windows.', 'Tervezz célkeresztet, tesztelj billentyűzetet és reakcióidőt, vagy alakíts át képeket a böngészőben. Ismerd meg a Smukk Sight és a Brave Password Fix eszközöket.');
-  if (state === 'ready') renderProofs(items);
+  if(catalog){
+    document.title=t('library')+' | SmukkTools';
+    document.querySelector('meta[name=description]').content=tr('Search free Windows apps and browse demos and source code.','Ingyenes Windows-alkalmazások, bemutatók és forráskódok keresése.');
+  }
+  if (state === 'ready' && !catalog) renderProofs(items);
   $('q').placeholder = t('search');
   syncMotion();
   makeChips();
@@ -653,7 +653,7 @@ async function loadTools() {
     if (!Array.isArray(data)) throw new Error('Expected array');
     items = data.map(normalizeTool).filter((x) => !x.hidden);
     state = 'ready';
-    renderProofs(items);
+    if(!catalog) renderProofs(items);
   } catch {
     state = 'failed';
   }
@@ -669,5 +669,6 @@ async function loadTools() {
 }
 $('year').textContent = new Date().getFullYear();
 localize();
-animatePad();
+if(!catalog) animatePad();
+else if(location.search.includes('search=1')) $('q').focus();
 loadTools();

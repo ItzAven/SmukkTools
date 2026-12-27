@@ -36,9 +36,10 @@
     <link rel="stylesheet" href="sources.css?v=3.3.0" />
     <script defer src="demos.js?v=3.2.1"></script>
     <script defer src="verify.js?v=3.3.0"></script>
-    <script defer src="app.js?v=3.3.0"></script>
+    <script defer src="app.js?v=3.4.0"></script>
     <link rel="stylesheet" href="v3.css?v=3.1.1" />
     <link rel="stylesheet" href="verify.css?v=3.1.1" />
+    <link rel="stylesheet" href="library.css?v=3.4.0" />
     <noscript><style>.controls,.filter-row,.bar-actions,#saved,#motion,#count {display:none}</style></noscript>
   </head>
   <body id="top">
@@ -50,7 +51,7 @@
           <small class="version-mark">3.1</small>
         </a>
         <nav class="site-nav" id="nav">
-          <a href="#library" data-t="library" id="nav-library">Tool library</a>
+          <a href="library.html" data-t="library" id="nav-library">Tool library</a>
           <a href="#online" data-t="online">Browser tools</a>
           <button id="saved" type="button" aria-pressed="false">
             <i data-icon="bookmark"></i>
@@ -98,9 +99,9 @@
             </h1>
             <p data-t="intro">Design a crosshair, test your keyboard or convert images in your browser. Download Windows tools for your desktop.</p>
             <div class="hero-actions">
-              <a class="btn primary" href="#library" id="explore">
+              <a class="btn primary" href="library.html" id="explore">
                 <span data-t="explore">Explore tools</span>
-                <i data-icon="down"></i>
+                <i data-icon="right"></i>
               </a>
               <a
                 class="btn github"
@@ -176,7 +177,8 @@
           </div>
         </div>
       </section>
-      <section class="wrap library" id="library" aria-labelledby="heading">
+<div class="wrap" id="library"><a class="portal" href="library.html"><i data-icon="grid"></i><span data-t="enter">Open library</span><i data-icon="right"></i></a></div>
+      <section class="wrap library" hidden aria-labelledby="heading">
         <div class="library-heading">
           <h2 id="heading">
             <span id="library-title" data-t="library">Tool library</span>
@@ -233,7 +235,8 @@
           .
         </noscript>
       </section>
-      <section id="verify" class="wrap" aria-labelledby="check-heading">
+      <details id="verify" class="wrap" aria-labelledby="check-heading">
+        <summary><i data-icon="shield"></i><span data-t="safety">Verify downloads</span><i data-icon="chevron"></i></summary>
         <div class="proof-heading">
           <h2 id="check-heading"><i data-icon="shield"></i><span data-t="checkTitle">Verify a download</span></h2>
           <div class="proof-links">
@@ -262,7 +265,7 @@
           </article>
         </div>
         <p class="proof-note" data-t="checkNote">A SHA-256 match confirms file identity, not safety. VirusTotal links appear only when a report is attached.</p>
-      </section>
+      </details>
       <section id="online" class="wrap">
         <h2 data-t="online">Browser tools</h2>
         <p data-t="inBrowser">Pick a color and copy its HEX or RGB value, test keys and reaction time, or convert PNG, JPEG and WebP files locally.</p>
