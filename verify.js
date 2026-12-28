@@ -53,12 +53,6 @@ function decodeName(url) {
 }
 const checkable = list => list.filter(tool => safeUrl(tool.url) && hasHash(tool));
 function refreshWarnings(list) {
-  checkable(list).forEach((tool,i) => {
-    if (!digestChanged(tool)) return;
-    const modal = $('info-content');
-    if (modal.dataset.id === tool.id && !modal.querySelector('.changed'))
-      modal.querySelector('.proof-links')?.append(el('strong',{className:'changed'},warningText()));
-  });
   if(!catalog) paintCheck();
 }
 

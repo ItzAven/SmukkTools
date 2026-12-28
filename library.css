@@ -88,3 +88,9 @@
 .motion-opt-in .portal:before{animation:drift 9s ease-in-out infinite alternate!important}
 .motion-opt-in .tile,.motion-opt-in #verify[open]>:not(summary){animation:rise .35s var(--ease) backwards!important}
 }
+/* One native link covers the card. Keep standalone controls above it. */
+#list .tile .details{position:static}
+#list .tile .details::after{content:"";position:absolute;inset:0;border-radius:21px;z-index:1}
+#list .tile .details:focus-visible::after{outline:2px solid var(--accent);outline-offset:3px}
+#list .tile .save{z-index:2}
+#list .tile :is(.demo,.download,.unavailable){position:relative;z-index:2}

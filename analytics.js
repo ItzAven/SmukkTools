@@ -61,7 +61,14 @@
     tag('js',new Date());
     let ref = '';
     try {ref = new URL(document.referrer).origin + '/';} catch {}
-    tag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,
+    const campaign = new URLSearchParams(location.search);
+    const attribution = {};
+    for(const field of ['source','medium','campaign','content']){
+      const value=campaign.get('utm_'+field);
+      if(value && /^[a-z0-9_-]{1,48}$/i.test(value))
+        attribution['campaign_'+(field==='campaign'?'name':field)]=value;
+    }
+    tag('config',id,{...attribution,allow_google_signals:false,allow_ad_personalization_signals:false,
       cookie_prefix:'smukk',cookie_domain:'none',cookie_path:root.pathname,cookie_expires:15552000,
       page_location:location.origin+location.pathname,page_referrer:ref});
     const js=document.createElement('script');

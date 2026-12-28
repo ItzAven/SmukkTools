@@ -171,7 +171,6 @@ function card(tool) {
     el('div',{className:'tile-actions'},details,
       validMovie(tool.video)?demoButton(tool.video,title(tool)):null,download(tool)));
   node.dataset.tone = /island/i.test(tool.name)?'pink':/controller/i.test(tool.name)?'mint':kind(tool);
-  node.onclick = e=>{if(!e.target.closest('button,a,.unavailable')) showInfo(tool)};
   node.dataset.id = tool.id;
   node.dataset.tool=SEO.slug(tool);
   return node;
@@ -198,179 +197,16 @@ function demoButton(src, name) {
     builtIn ? el('span', {}, '0:30') : null
   );
 }
-function designerLink() {
-  return el(
-    'a',
-    { className: 'designer-link', href: designerUrl() },
-    icon('target'),
-    tr('Try online', 'Kipróbálom')
-  );
-}
-function releaseLine(tool, withVideo = false) {
-  const line = el('div', { className: 'release-line' });
-  const recent = Date.now() - Date.parse(tool.date);
-  if (sourceData(tool).openSource) line.append(el('span',{className:'flag'},tr('Open source','Nyílt forráskód')));
-  if (tool.featured) line.append(el('span', { className: 'flag' }, tr('Featured', 'Kiemelt')));
-  if (recent >= -86400000 && recent < 14 * 86400000)
-    line.append(
-      el(
-        'span',
-        { className: 'flag fresh' },
-        tool.history?.length ? tr('Updated', 'Frissült') : tr('New', 'Új')
-      )
-    );
-  const asset = releaseOf(tool, liveAssets);
-  const bytes = sizeText(asset?.size ?? tool.bytes);
-  if (bytes) line.append(el('span', {}, bytes));
-  const { count, date } = downloadStats(tool, liveAssets);
-  if (Number.isFinite(count))
-    line.append(
-      el(
-        'span',
-        {},
-        icon('download'),
-        count.toLocaleString(lang) + tr(' downloads', ' letöltés') + (date ? ' · ' + date : '')
-      )
-    );
-  if (withVideo && validMovie(tool.video)) line.append(demoButton(tool.video, title(tool)));
-  return line;
-}
 function updateAssetInfo() {
-  for (const node of document.querySelectorAll('.tile[data-id],#info-content[data-id]')) {
+  for (const node of document.querySelectorAll('.tile[data-id]')) {
     const tool = items.find((item) => item.id === node.dataset.id);
     if (!tool) continue;
-    node.querySelector('.release-line')?.replaceWith(releaseLine(tool, node.matches('.card')));
     const a = releaseOf(tool, liveAssets);
     const link = node.querySelector('a.download');
     if (link && digestChanged(tool)) link.replaceWith(download(tool));
     if (a && link && tool.url === localSight) link.href = a.browser_download_url;
   }
 }
-function extraInfo(tool) {
-  const area = el('div', { className: 'extra-info' });
-  const share = el(
-    'button',
-    { className: 'details', type: 'button' },
-    icon('copy'),
-    tr('Copy link', 'Link másolása')
-  );
-  share.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(new URL(SEO.path(tool,lang==='hu'),location.href).href);
-      share.replaceChildren(icon('check'), tr('Copied', 'Kimásolva'));
-    } catch {
-      const input = el('input', { readOnly: true, value: new URL(SEO.path(tool,lang==='hu'),location.href).href });
-      share.replaceWith(input);
-      input.select();
-    }
-  };
-  area.append(el('div', { className: 'extra-actions' }, releaseLine(tool), share));
-  if (validMovie(tool.video))
-    area.append(demoPlayer(tool.video, title(tool), validPicture(tool.coverImage) ? tool.coverImage : ''));
-  else if (validPicture(tool.coverImage))
-    area.append(el('img', { className: 'cover', src: tool.coverImage, alt: title(tool) }));
-  if (tool.webDesigner) area.append(designerLink());
-  return area;
-}
-function historyBlock(tool) {
-  const section = el(
-    'details',
-    { className: 'history' },
-    el('summary', {}, tr('Version history', 'Verziótörténet'))
-  );
-  for (const v of [tool, ...(Array.isArray(tool.history) ? tool.history : [])]) {
-    section.append(
-      el('strong', {}, [v.version, v.date].filter(Boolean).join(' · ')),
-      el('p', {}, tr(v.notes, v.notesHu || v.notes) || '')
-    );
-  }
-  return section;
-}
-function showInfo(tool) {
-  const url = new URL(location.href);
-  url.searchParams.set('tool', tool.id);
-  url.hash = '';
-  try {
-    history.replaceState(null, '', url);
-  } catch {}
-  $('info-content').dataset.id = tool.id;
-  $('info-content').dataset.tool=SEO.slug(tool);
-  const usage = guide(tool);
-  const instructions = [];
-  let group = el('ol');
-  for (const string of usage
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean)) {
-    const numbered = /^(\d+)[.)]\s+(.+)/.exec(string);
-    if (numbered) {
-      if (!group.childElementCount) {
-        group.start = Number(numbered[1]);
-        instructions.push(group);
-      }
-      group.append(el('li', {}, numbered[2]));
-    } else {
-      instructions.push(el('p', { className: 'note' }, string));
-      group = el('ol');
-    }
-  }
-  const fileType = tool.url.split('/').pop().split('?')[0].split('.').pop().toUpperCase();
-  const type = tool.type === 'Other' && /^[A-Z0-9]{2,6}$/.test(fileType) ? fileType : tool.type;
-  const meta = [type, tool.date].filter(Boolean).join('  ·  ');
-  const code = el('code', {}, tool.sha256);
-  const copy = el(
-    'button',
-    { className: 'icon-button', type: 'button', title: tr('Copy checksum', 'Ellenőrzőösszeg másolása') },
-    icon('copy')
-  );
-  copy.setAttribute('aria-label', copy.title);
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(tool.sha256);
-      copy.replaceChildren(icon('check'));
-      copy.title = tr('Copied', 'Kimásolva');
-      copy.setAttribute('aria-label', copy.title);
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selection = getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      copy.insertAdjacentText('beforebegin', tr('Select Copy', 'Másolás kézzel'));
-      copy.hidden = true;
-    }
-  };
-  $('info-content').replaceChildren(
-    identity(tool, true),
-    extraInfo(tool),
-    el('p', {}, desc(tool)),
-    ...(usage ? [el('h3', {}, tr('How to use', 'Használati útmutató')), ...instructions] : []),
-    ...(tool.sha256 ? [el('h3', {}, 'SHA-256'), el('div', { className: 'checksum' }, code, copy)] : []),
-    sourcePanel(tool),
-    evidenceLinks(tool),
-    historyBlock(tool),
-    el('div', { className: 'dialog-bottom' }, el('span', {}, meta), download(tool))
-  );
-  updateAssetInfo();
-  $('info').showModal();
-  $('info').scrollTop = 0;
-}
-$('info').addEventListener('close', () => {
-  if ($('info').open) return;
-  $('info-content').replaceChildren();
-  delete $('info-content').dataset.id;
-  const url = new URL(location.href);
-  url.searchParams.delete('tool');
-  url.hash = 'library';
-  try {
-    history.replaceState(null, '', url);
-  } catch {}
-});
-$('close').onclick = () => $('info').close();
-$('info').onclick = (e) => {
-  if (e.target === $('info')) $('info').close();
-};
-
 function makeChips() {
   const cats = [...new Set(items.map((item) => item.category).filter(Boolean))].sort();
   if (!cats.includes(category)) category = '';
@@ -644,7 +480,10 @@ async function loadTools() {
   render();
   if (state === 'ready') {
     const selected = items.find((x) => x.id === new URLSearchParams(location.search).get('tool'));
-    if (selected) showInfo(selected);
+    if (selected && location.protocol !== 'file:') {
+      location.replace(SEO.path(selected,lang==='hu'));
+      return;
+    }
     liveAssets = await publicReleases(items);
     refreshWarnings(items);
     updateAssetInfo();
