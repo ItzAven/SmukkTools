@@ -1,0 +1,6 @@
+# Smukk ControllerX 0.6.0 Beta • Single EXE
+Windows 10/11 x64, .NET Framework 4.8. The only required download is the EXE. The first run writes the pinned SDL3 3.4.22 x64 library and notices to %LOCALAPPDATA%\SmukkTools\ControllerX\runtime\0.6.0-x64 and the optional ViGEm client 1.21.256 to the existing sdk directory. No driver is installed or downloaded. Existing local libraries are checked and mismatches are rejected. The retired ViGEmBus driver must already be installed for virtual output. No adaptive trigger effects or dedicated Edge paddle mapping.
+
+BUILD.cmd builds from the included Windows framework references on the target machine and the files under vendor. TEST.cmd runs the software checks. For the deterministic reference build use Python 3.9+, SDK 8.0.428, and Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3. Run python reproduce.py PATH_TO_NET48_NUPKG --keep. Run the EXE with --self-test from a writable directory to generate self-test.log or with --studio-demo to open the simulated preview.
+
+SDL3.dll is from SDL3-3.4.22-win32-x64.zip. The managed ViGEm client is the original lib/netstandard2.0 DLL from the official NuGet package. See vendor for the original SDL license and third-party notices. These notices do not license the entire project.
